@@ -9,10 +9,13 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { validateEnvironment, type Environment } from './config/env.schema.js';
-import { AppConfigService } from './config/configuration.js';
+import { AppConfigModule } from './config/app-config.module.js';
 import { HealthModule } from './health/health.module.js';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import { StripeModule } from './modules/stripe/stripe.module.js';
+import { PrismaModule } from './database/prisma.module.js';
+import { AuthModule } from './modules/auth/auth.module.js';
+import { UsersModule } from './modules/users/users.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -23,6 +26,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       validate: validateEnvironment,
       cache: true,
     }),
+    AppConfigModule,
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
     // then run `npx @nestjs/observe link` to write your key pair into .env.
@@ -114,13 +118,15 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       },
     }),
     ThrottlerModule.forRoot({ throttlers: [{ ttl: 60_000, limit: 60 }] }),
+    PrismaModule,
     HealthModule,
     StripeModule,
+    UsersModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [
     AppService,
-    AppConfigService,
     AllExceptionsFilter,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],

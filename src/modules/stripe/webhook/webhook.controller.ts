@@ -20,6 +20,7 @@ import type { RawBodyRequest } from '@nestjs/common';
 import type { Request } from 'express';
 import { StripeService } from '../stripe.service.js';
 import { WebhookHandlers } from './webhook-handlers.js';
+import { Public } from '../../auth/decorators/public.decorator.js';
 
 @ApiTags('Stripe Webhooks')
 @Controller('stripe')
@@ -31,6 +32,7 @@ export class WebhookController {
   ) {}
 
   @Post('webhook')
+  @Public()
   @HttpCode(HttpStatus.OK)
   @SkipThrottle()
   @ApiOperation({ summary: 'Receive and verify Stripe webhook events' })

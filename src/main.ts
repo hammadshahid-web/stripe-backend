@@ -22,6 +22,7 @@ async function bootstrap(): Promise<void> {
       .setTitle('LaunchKit API')
       .setDescription('Backend service for the LaunchKit digital product')
       .setVersion('1.0')
+      .addBearerAuth()
       .build();
     const document = SwaggerModule.createDocument(app, swaggerConfig);
     SwaggerModule.setup('docs', app, document);

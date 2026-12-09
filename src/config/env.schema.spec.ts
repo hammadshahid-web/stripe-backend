@@ -1,5 +1,7 @@
 import { envSchema, validateEnvironment } from './env.schema.js';
 
+const databaseUrl = 'postgresql://launchkit:launchkit@localhost:5432/launchkit';
+
 describe('environment validation', () => {
   it('parses a valid development configuration', () => {
     const environment = validateEnvironment({
@@ -9,6 +11,9 @@ describe('environment validation', () => {
       STRIPE_SECRET_KEY: 'sk_test_example',
       STRIPE_WEBHOOK_SECRET: 'whsec_example',
       LOG_LEVEL: 'debug',
+      DATABASE_URL: databaseUrl,
+      DATABASE_URL_TEST: `${databaseUrl}_test`,
+      DIRECT_URL: databaseUrl,
     });
 
     expect(environment).toMatchObject({
@@ -18,20 +23,68 @@ describe('environment validation', () => {
       STRIPE_SECRET_KEY: 'sk_test_example',
       STRIPE_WEBHOOK_SECRET: 'whsec_example',
       LOG_LEVEL: 'debug',
+      DATABASE_URL: databaseUrl,
+      DATABASE_URL_TEST: `${databaseUrl}_test`,
+      DIRECT_URL: databaseUrl,
     });
   });
 
   it('allows Stripe credentials to be absent in development and applies safe defaults', () => {
-    const environment = envSchema.parse({});
+    const environment = envSchema.parse({ DATABASE_URL: databaseUrl });
 
     expect(environment).toMatchObject({
       NODE_ENV: 'development',
       PORT: 3001,
       FRONTEND_URL: 'http://localhost:3000',
       LOG_LEVEL: 'info',
+      DATABASE_URL: databaseUrl,
     });
     expect(environment.STRIPE_SECRET_KEY).toBeUndefined();
     expect(environment.STRIPE_WEBHOOK_SECRET).toBeUndefined();
+    expect(environment.CLERK_SECRET_KEY).toBeUndefined();
+    expect(environment.CLERK_WEBHOOK_SIGNING_SECRET).toBeUndefined();
+  });
+
+  it('requires a valid PostgreSQL DATABASE_URL outside test', () => {
+    const missing = envSchema.safeParse({ NODE_ENV: 'development' });
+    expect(missing.success).toBe(false);
+    if (!missing.success) {
+      expect(missing.error.issues.map((issue) => issue.path[0])).toContain(
+        'DATABASE_URL',
+      );
+    }
+
+    const invalid = envSchema.safeParse({
+      NODE_ENV: 'development',
+      DATABASE_URL: 'mysql://localhost:3306/launchkit',
+    });
+    expect(invalid.success).toBe(false);
+    if (!invalid.success) {
+      expect(invalid.error.issues.map((issue) => issue.path[0])).toContain(
+        'DATABASE_URL',
+      );
+    }
+  });
+
+  it('allows DATABASE_URL to be absent in test and validates test URLs when set', () => {
+    expect(envSchema.safeParse({ NODE_ENV: 'test' }).success).toBe(true);
+
+    const testUrl = envSchema.safeParse({
+      NODE_ENV: 'test',
+      DATABASE_URL_TEST: 'postgres://localhost:5432/launchkit_test',
+    });
+    expect(testUrl.success).toBe(true);
+
+    const invalid = envSchema.safeParse({
+      NODE_ENV: 'test',
+      DATABASE_URL_TEST: 'not-a-url',
+      DIRECT_URL: 'mysql://localhost/db',
+    });
+    expect(invalid.success).toBe(false);
+    if (invalid.success) return;
+    const paths = invalid.error.issues.map((issue) => issue.path[0]);
+    expect(paths).toContain('DATABASE_URL_TEST');
+    expect(paths).toContain('DIRECT_URL');
   });
 
   it('reports invalid URLs, ports, and Stripe key prefixes', () => {
@@ -40,6 +93,7 @@ describe('environment validation', () => {
       PORT: '70000',
       STRIPE_SECRET_KEY: 'pk_test_example',
       STRIPE_WEBHOOK_SECRET: 'bad-prefix',
+      DATABASE_URL: databaseUrl,
     });
 
     expect(result.success).toBe(false);
@@ -56,7 +110,7 @@ describe('environment validation', () => {
     );
   });
 
-  it('requires both Stripe credentials in production and names each missing variable', () => {
+  it('requires Stripe, database, Clerk, and matching credentials in production', () => {
     let message = '';
     try {
       validateEnvironment({ NODE_ENV: 'production' });
@@ -64,11 +118,21 @@ describe('environment validation', () => {
       if (error instanceof Error) message = error.message;
     }
 
+    expect(message).toContain('DATABASE_URL: is required unless NODE_ENV=test');
     expect(message).toContain(
       'STRIPE_SECRET_KEY: is required when NODE_ENV=production',
     );
     expect(message).toContain(
       'STRIPE_WEBHOOK_SECRET: is required when NODE_ENV=production',
+    );
+    expect(message).toContain(
+      'CLERK_SECRET_KEY: is required when NODE_ENV=production',
+    );
+    expect(message).toContain(
+      'CLERK_PUBLISHABLE_KEY: is required when NODE_ENV=production',
+    );
+    expect(message).toContain(
+      'CLERK_WEBHOOK_SIGNING_SECRET: is required when NODE_ENV=production',
     );
   });
 });

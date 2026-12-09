@@ -1,5 +1,20 @@
 import { z } from 'zod';
 
+function isPostgresUrl(value: string): boolean {
+  try {
+    const protocol = new URL(value).protocol;
+    return protocol === 'postgres:' || protocol === 'postgresql:';
+  } catch {
+    return false;
+  }
+}
+
+const postgresUrlSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .refine(isPostgresUrl, 'must be a valid PostgreSQL connection URL');
+
 export const envSchema = z
   .object({
     NODE_ENV: z
@@ -14,13 +29,33 @@ export const envSchema = z
       .min(1)
       .startsWith('whsec_')
       .optional(),
+    CLERK_SECRET_KEY: z.string().trim().min(1).optional(),
+    CLERK_PUBLISHABLE_KEY: z.string().trim().min(1).optional(),
+    CLERK_WEBHOOK_SIGNING_SECRET: z
+      .string()
+      .trim()
+      .min(1)
+      .startsWith('whsec_')
+      .optional(),
+    ADMIN_EMAILS: z.string().trim().optional(),
     LOG_LEVEL: z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
       .default('info'),
     OBSERVE_APP_KEY: z.string().trim().min(1).optional(),
     OBSERVE_APP_SECRET: z.string().trim().min(1).optional(),
+    DATABASE_URL: postgresUrlSchema.optional(),
+    DATABASE_URL_TEST: postgresUrlSchema.optional(),
+    DIRECT_URL: postgresUrlSchema.optional(),
   })
   .superRefine((environment, context) => {
+    if (environment.NODE_ENV !== 'test' && !environment.DATABASE_URL) {
+      context.addIssue({
+        code: 'custom',
+        path: ['DATABASE_URL'],
+        message: 'is required unless NODE_ENV=test',
+      });
+    }
+
     if (environment.NODE_ENV !== 'production') return;
 
     if (!environment.STRIPE_SECRET_KEY) {
@@ -34,6 +69,27 @@ export const envSchema = z
       context.addIssue({
         code: 'custom',
         path: ['STRIPE_WEBHOOK_SECRET'],
+        message: 'is required when NODE_ENV=production',
+      });
+    }
+    if (!environment.CLERK_SECRET_KEY) {
+      context.addIssue({
+        code: 'custom',
+        path: ['CLERK_SECRET_KEY'],
+        message: 'is required when NODE_ENV=production',
+      });
+    }
+    if (!environment.CLERK_PUBLISHABLE_KEY) {
+      context.addIssue({
+        code: 'custom',
+        path: ['CLERK_PUBLISHABLE_KEY'],
+        message: 'is required when NODE_ENV=production',
+      });
+    }
+    if (!environment.CLERK_WEBHOOK_SIGNING_SECRET) {
+      context.addIssue({
+        code: 'custom',
+        path: ['CLERK_WEBHOOK_SIGNING_SECRET'],
         message: 'is required when NODE_ENV=production',
       });
     }

@@ -5,7 +5,10 @@ import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { AppConfigService } from '../src/config/configuration.js';
+import { PrismaService } from '../src/database/prisma.service.js';
+import { ORDERS_REPOSITORY } from '../src/modules/orders/orders.constants.js';
 import { STRIPE_CLIENT } from '../src/modules/stripe/stripe.constants.js';
+import { InMemoryOrdersRepository } from './support/in-memory-orders.repository.js';
 
 describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
@@ -16,6 +19,10 @@ describe('AppController (e2e)', () => {
     })
       .overrideProvider(STRIPE_CLIENT)
       .useValue(null)
+      .overrideProvider(PrismaService)
+      .useValue({ $queryRaw: vi.fn().mockResolvedValue([1]) })
+      .overrideProvider(ORDERS_REPOSITORY)
+      .useValue(new InMemoryOrdersRepository())
       .compile();
 
     app = moduleFixture.createNestApplication();
@@ -38,6 +45,7 @@ describe('AppController (e2e)', () => {
     expect(response.body.status).toBe('ok');
     expect(response.body.uptime).toEqual(expect.any(Number));
     expect(response.body.info.memory_heap.status).toBe('up');
+    expect(response.body.info.database.status).toBe('up');
   });
 
   it('returns the standard error shape for an unknown route', async () => {

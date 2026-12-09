@@ -6,10 +6,13 @@ import Stripe from 'stripe';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { AppConfigService } from '../src/config/configuration.js';
+import { PrismaService } from '../src/database/prisma.service.js';
+import { ORDERS_REPOSITORY } from '../src/modules/orders/orders.constants.js';
 import {
   STRIPE_API_VERSION,
   STRIPE_CLIENT,
 } from '../src/modules/stripe/stripe.constants.js';
+import { InMemoryOrdersRepository } from './support/in-memory-orders.repository.js';
 
 const webhookSecret = 'whsec_e2e_test_secret';
 const stripeClient = new Stripe('sk_test_e2e_only', {
@@ -38,6 +41,10 @@ describe('Stripe endpoints (e2e)', () => {
     })
       .overrideProvider(STRIPE_CLIENT)
       .useValue(stripeClient)
+      .overrideProvider(PrismaService)
+      .useValue({ $queryRaw: vi.fn().mockResolvedValue([1]) })
+      .overrideProvider(ORDERS_REPOSITORY)
+      .useValue(new InMemoryOrdersRepository())
       .compile();
 
     app = moduleFixture.createNestApplication({ rawBody: true });

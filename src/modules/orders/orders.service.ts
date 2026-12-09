@@ -3,7 +3,7 @@ import { PinoLogger } from 'nestjs-pino';
 import type Stripe from 'stripe';
 import { isPlanId } from '../../common/constants/plans.constant.js';
 import { ORDERS_REPOSITORY } from './orders.constants.js';
-import type { Order, OrderStatus } from './order.types.js';
+import type { Order } from './order.types.js';
 import type { OrdersRepository } from './orders.repository.js';
 import { DeliveryService } from './delivery.service.js';
 
@@ -16,51 +16,59 @@ export class OrdersService {
     private readonly logger: PinoLogger,
   ) {}
 
-  async fulfill(session: Stripe.Checkout.Session): Promise<void> {
+  async fulfill(
+    session: Stripe.Checkout.Session,
+    eventId = session.id,
+    eventType = 'checkout.session.completed',
+  ): Promise<void> {
     const order = this.toOrder(session, 'paid');
-    const claimed = await this.repository.claimFulfillment(session.id);
-    if (!claimed) {
+    const result = await this.repository.fulfillOnce(order, eventId, eventType);
+
+    if (!result.shouldDeliver) {
       this.logger.debug(
-        { sessionId: session.id },
+        { sessionId: session.id, eventId },
         'Duplicate fulfillment skipped',
       );
       return;
     }
 
-    try {
-      await this.repository.saveOrder(order);
-      await this.delivery.sendDownloadEmail(order);
-      await this.repository.completeFulfillment(session.id);
-      this.logger.info(
-        { orderId: order.id, planId: order.planId },
-        'Order fulfilled exactly once',
-      );
-    } catch (error: unknown) {
-      await this.repository.releaseFulfillment(session.id);
-      throw error;
-    }
-  }
+    await this.delivery.sendDownloadEmail(order, eventId);
+    await this.repository.markDelivered(session.id);
 
-  async markFailed(session: Stripe.Checkout.Session): Promise<void> {
-    const existing = await this.findOrder(session.id);
-    if (existing?.status === 'paid' || existing?.status === 'refunded') return;
-    await this.repository.saveOrder(this.toOrder(session, 'failed'));
-  }
-
-  async markRefunded(paymentIntentId: string): Promise<boolean> {
-    return this.repository.updateStatusByPaymentIntentId(
-      paymentIntentId,
-      'refunded',
+    this.logger.info(
+      { orderId: order.id, planId: order.planId, eventId },
+      'Order fulfilled exactly once',
     );
   }
 
-  private async findOrder(sessionId: string): Promise<Order | undefined> {
-    return this.repository.findById(sessionId);
+  async markFailed(
+    session: Stripe.Checkout.Session,
+    eventId = session.id,
+    eventType = 'checkout.session.async_payment_failed',
+  ): Promise<void> {
+    await this.repository.markFailedOnce(
+      this.toOrder(session, 'failed'),
+      eventId,
+      eventType,
+    );
+  }
+
+  async markRefunded(
+    paymentIntentId: string,
+    eventId = paymentIntentId,
+    eventType = 'charge.refunded',
+  ): Promise<boolean> {
+    const result = await this.repository.markRefundedOnce(
+      paymentIntentId,
+      eventId,
+      eventType,
+    );
+    return result.orderUpdated;
   }
 
   private toOrder(
     session: Stripe.Checkout.Session,
-    status: OrderStatus,
+    status: Order['status'],
   ): Order {
     const planId = session.metadata?.planId;
     if (!isPlanId(planId)) {
@@ -85,6 +93,7 @@ export class OrdersService {
       status,
       paymentIntentId,
       createdAt: new Date(session.created * 1_000),
+      deliveredAt: null,
     };
   }
 }

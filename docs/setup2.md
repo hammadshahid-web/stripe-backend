@@ -4,7 +4,8 @@ Work ONLY inside `backend/`. Do NOT modify `frontend/`. Do NOT commit. First rea
 
 ## Goal
 - `POST /stripe/checkout` with body `{ planId }` creates a Stripe Checkout Session and returns `{ url }`.
-- `POST /stripe/webhook` receives Stripe events, verifies the signature, and fulfills orders from the webhook (never from the success redirect).
+- `POST /
+` receives Stripe events, verifies the signature, and fulfills orders from the webhook (never from the success redirect).
 - Valid plan ids are exactly `basic`, `pro`, `bundle`. The frontend runs on `FRONTEND_URL` and already has `/success` and `/cancel` pages.
 
 ## 1. Install
