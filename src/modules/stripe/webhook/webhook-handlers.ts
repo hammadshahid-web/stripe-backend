@@ -15,86 +15,118 @@ export class WebhookHandlers {
   ) {}
 
   async process(event: Stripe.Event): Promise<void> {
-    const claimed = await this.repository.claimEvent(event.id);
-    if (!claimed) {
-      this.logger.debug(
-        { eventId: event.id, eventType: event.type },
-        'Duplicate Stripe event skipped',
-      );
-      return;
-    }
-
     try {
       switch (event.type) {
         case 'checkout.session.completed':
-          await this.handleCheckoutSessionCompleted(event.data.object);
+          await this.handleCheckoutSessionCompleted(
+            event.data.object,
+            event.id,
+            event.type,
+          );
           break;
         case 'checkout.session.async_payment_succeeded':
-          await this.handleAsyncPaymentSucceeded(event.data.object);
+          await this.handleAsyncPaymentSucceeded(
+            event.data.object,
+            event.id,
+            event.type,
+          );
           break;
         case 'checkout.session.async_payment_failed':
-          await this.handleAsyncPaymentFailed(event.data.object);
+          await this.handleAsyncPaymentFailed(
+            event.data.object,
+            event.id,
+            event.type,
+          );
           break;
         case 'payment_intent.payment_failed':
-          this.handlePaymentIntentFailed(event.data.object);
+          await this.handlePaymentIntentFailed(
+            event.data.object,
+            event.id,
+            event.type,
+          );
           break;
         case 'charge.refunded':
-          await this.handleChargeRefunded(event.data.object);
+          await this.handleChargeRefunded(
+            event.data.object,
+            event.id,
+            event.type,
+          );
           break;
         default:
-          this.logger.debug(
-            { eventId: event.id, eventType: event.type },
-            'Unrecognized Stripe event acknowledged',
-          );
+          await this.recordUnknownEvent(event.id, event.type);
       }
-      await this.repository.completeEvent(event.id);
     } catch (error: unknown) {
-      await this.repository.releaseEvent(event.id);
+      try {
+        await this.repository.releaseEvent(event.id);
+      } catch (releaseError: unknown) {
+        this.logger.error(
+          { err: releaseError, eventId: event.id, eventType: event.type },
+          'Failed to release Stripe event claim after handler error',
+        );
+      }
       throw error;
     }
   }
 
   private async handleCheckoutSessionCompleted(
     session: Stripe.Checkout.Session,
+    eventId: string,
+    eventType: string,
   ): Promise<void> {
     if (session.payment_status !== 'paid') {
       this.logger.info(
         { sessionId: session.id, paymentStatus: session.payment_status },
         'Checkout completed before payment; fulfillment deferred',
       );
+      await this.repository.recordEventOnce(eventId, eventType);
       return;
     }
-    await this.orders.fulfill(session);
+
+    await this.orders.fulfill(session, eventId, eventType);
   }
 
   private async handleAsyncPaymentSucceeded(
     session: Stripe.Checkout.Session,
+    eventId: string,
+    eventType: string,
   ): Promise<void> {
-    await this.orders.fulfill(session);
+    await this.orders.fulfill(session, eventId, eventType);
   }
 
   private async handleAsyncPaymentFailed(
     session: Stripe.Checkout.Session,
+    eventId: string,
+    eventType: string,
   ): Promise<void> {
     this.logger.warn(
       { sessionId: session.id },
       'Asynchronous Checkout payment failed',
     );
-    await this.orders.markFailed(session);
+    await this.orders.markFailed(session, eventId, eventType);
   }
 
-  private handlePaymentIntentFailed(paymentIntent: Stripe.PaymentIntent): void {
+  private async handlePaymentIntentFailed(
+    paymentIntent: Stripe.PaymentIntent,
+    eventId: string,
+    eventType: string,
+  ): Promise<void> {
+    await this.repository.recordEventOnce(eventId, eventType);
     this.logger.warn(
       { paymentIntentId: paymentIntent.id },
       'Stripe PaymentIntent payment failed',
     );
   }
 
-  private async handleChargeRefunded(charge: Stripe.Charge): Promise<void> {
+  private async handleChargeRefunded(
+    charge: Stripe.Charge,
+    eventId: string,
+    eventType: string,
+  ): Promise<void> {
     const paymentIntent = charge.payment_intent;
     const paymentIntentId =
       typeof paymentIntent === 'string' ? paymentIntent : paymentIntent?.id;
     if (!paymentIntentId) {
+      await this.repository.recordEventOnce(eventId, eventType);
       this.logger.warn(
         { chargeId: charge.id },
         'Refund has no PaymentIntent id',
@@ -102,12 +134,42 @@ export class WebhookHandlers {
       return;
     }
 
-    const updated = await this.orders.markRefunded(paymentIntentId);
-    if (!updated) {
+    const { eventInserted, orderUpdated } =
+      await this.repository.markRefundedOnce(
+        paymentIntentId,
+        eventId,
+        eventType,
+      );
+    if (!eventInserted) {
+      this.logger.debug(
+        { eventId, eventType },
+        'Duplicate Stripe event skipped',
+      );
+      return;
+    }
+    if (!orderUpdated) {
       this.logger.warn(
         { chargeId: charge.id, paymentIntentId },
-        'Refund received before its order was found',
+        'Refund received without marking an order refunded',
       );
     }
+  }
+
+  private async recordUnknownEvent(
+    eventId: string,
+    eventType: string,
+  ): Promise<void> {
+    const inserted = await this.repository.recordEventOnce(eventId, eventType);
+    if (!inserted) {
+      this.logger.debug(
+        { eventId, eventType },
+        'Duplicate Stripe event skipped',
+      );
+      return;
+    }
+    this.logger.debug(
+      { eventId, eventType },
+      'Unrecognized Stripe event acknowledged',
+    );
   }
 }

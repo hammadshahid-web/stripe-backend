@@ -23,6 +23,7 @@ import {
   StripeService,
   type CheckoutSessionDisplay,
 } from './stripe.service.js';
+import { Public } from '../auth/decorators/public.decorator.js';
 
 @ApiTags('Stripe')
 @Controller('stripe')
@@ -30,6 +31,7 @@ export class StripeController {
   constructor(private readonly stripe: StripeService) {}
 
   @Post('checkout')
+  @Public()
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: 'Create a Stripe Checkout Session' })
   @ApiCreatedResponse({
@@ -54,6 +56,7 @@ export class StripeController {
   }
 
   @Get('session/:sessionId')
+  @Public()
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @ApiOperation({ summary: 'Retrieve non-sensitive Checkout Session status' })
   @ApiParam({ name: 'sessionId', example: 'cs_test_123' })

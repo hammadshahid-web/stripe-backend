@@ -14,6 +14,17 @@ export interface AppConfiguration {
     secretKey?: string;
     webhookSecret?: string;
   };
+  clerk: {
+    secretKey?: string;
+    publishableKey?: string;
+    webhookSigningSecret?: string;
+    adminEmails: string[];
+  };
+  database: {
+    url?: string;
+    testUrl?: string;
+    directUrl?: string;
+  };
   throttle: {
     ttl: number;
     limit: number;
@@ -22,6 +33,14 @@ export interface AppConfiguration {
     level: Environment['LOG_LEVEL'];
     pretty: boolean;
   };
+}
+
+function parseAdminEmails(value: string | undefined): string[] {
+  if (!value) return [];
+  return value
+    .split(',')
+    .map((email) => email.trim().toLowerCase())
+    .filter((email) => email.length > 0);
 }
 
 export function createConfiguration(
@@ -33,6 +52,20 @@ export function createConfiguration(
     stripe: {
       secretKey: environment.STRIPE_SECRET_KEY,
       webhookSecret: environment.STRIPE_WEBHOOK_SECRET,
+    },
+    clerk: {
+      secretKey: environment.CLERK_SECRET_KEY,
+      publishableKey: environment.CLERK_PUBLISHABLE_KEY,
+      webhookSigningSecret: environment.CLERK_WEBHOOK_SIGNING_SECRET,
+      adminEmails: parseAdminEmails(environment.ADMIN_EMAILS),
+    },
+    database: {
+      url:
+        environment.NODE_ENV === 'test'
+          ? (environment.DATABASE_URL_TEST ?? environment.DATABASE_URL)
+          : environment.DATABASE_URL,
+      testUrl: environment.DATABASE_URL_TEST,
+      directUrl: environment.DIRECT_URL,
     },
     throttle: { ttl: 60_000, limit: 60 },
     logging: {
@@ -57,6 +90,20 @@ export class AppConfigService {
       STRIPE_WEBHOOK_SECRET: configService.get('STRIPE_WEBHOOK_SECRET', {
         infer: true,
       }),
+      CLERK_SECRET_KEY: configService.get('CLERK_SECRET_KEY', { infer: true }),
+      CLERK_PUBLISHABLE_KEY: configService.get('CLERK_PUBLISHABLE_KEY', {
+        infer: true,
+      }),
+      CLERK_WEBHOOK_SIGNING_SECRET: configService.get(
+        'CLERK_WEBHOOK_SIGNING_SECRET',
+        { infer: true },
+      ),
+      ADMIN_EMAILS: configService.get('ADMIN_EMAILS', { infer: true }),
+      DATABASE_URL: configService.get('DATABASE_URL', { infer: true }),
+      DATABASE_URL_TEST: configService.get('DATABASE_URL_TEST', {
+        infer: true,
+      }),
+      DIRECT_URL: configService.get('DIRECT_URL', { infer: true }),
       LOG_LEVEL: configService.getOrThrow('LOG_LEVEL', { infer: true }),
       OBSERVE_APP_KEY: configService.get('OBSERVE_APP_KEY', { infer: true }),
       OBSERVE_APP_SECRET: configService.get('OBSERVE_APP_SECRET', {
@@ -75,6 +122,10 @@ export class AppConfigService {
 
   get stripe(): AppConfiguration['stripe'] {
     return this.values.stripe;
+  }
+
+  get database(): AppConfiguration['database'] {
+    return this.values.database;
   }
 
   get throttle(): AppConfiguration['throttle'] {

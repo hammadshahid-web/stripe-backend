@@ -1,6 +1,6 @@
 import { PinoLogger } from 'nestjs-pino';
 import Stripe from 'stripe';
-import { InMemoryOrdersRepository } from '../../orders/orders.repository.js';
+import { InMemoryOrdersRepository } from '../../../../test/support/in-memory-orders.repository.js';
 import { DeliveryService } from '../../orders/delivery.service.js';
 import { OrdersService } from '../../orders/orders.service.js';
 import { WebhookHandlers } from './webhook-handlers.js';

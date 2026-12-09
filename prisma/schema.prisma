@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  BUYER
+  SELLER
+  ADMIN
+
+  @@map("user_role")
+}
+
+enum OnboardingStatus {
+  NOT_STARTED
+  PENDING
+  COMPLETE
+  RESTRICTED
+
+  @@map("onboarding_status")
+}
+
+enum ProductStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  REJECTED
+
+  @@map("product_status")
+}
+
+enum OrderStatus {
+  PAID
+  FAILED
+  REFUNDED
+
+  @@map("order_status")
+}
+
+// Clerk identity linked to our database-backed application profile and role.
+model User {
+  id        String   @id @default(cuid()) @map("id")
+  clerkId   String?  @unique @map("clerk_id")
+  email     String   @unique
+  name      String?
+  role      UserRole @default(BUYER)
+  seller    Seller?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+// Not used yet. Implemented in a later task.
+model Seller {
+  id               String           @id @default(cuid())
+  userId           String           @unique @map("user_id")
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName      String           @map("display_name")
+  stripeAccountId  String?          @unique @map("stripe_account_id")
+  onboardingStatus OnboardingStatus @default(NOT_STARTED) @map("onboarding_status")
+  chargesEnabled   Boolean          @default(false) @map("charges_enabled")
+  payoutsEnabled   Boolean          @default(false) @map("payouts_enabled")
+  products         Product[]
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+  orders           Order[]
+
+  @@map("sellers")
+}
+
+// Not used yet. Implemented in a later task.
+model Product {
+  id           String        @id @default(cuid())
+  sellerId     String        @map("seller_id")
+  seller       Seller        @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  title        String
+  slug         String        @unique
+  description  String
+  priceInCents Int           @map("price_in_cents")
+  currency     String        @default("usd")
+  fileKey      String?       @map("file_key")
+  status       ProductStatus @default(DRAFT)
+  orders       Order[]
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  @@index([sellerId], name: "products_seller_id_idx")
+  @@map("products")
+}
+
+model Order {
+  id                String      @id @default(cuid())
+  checkoutSessionId String      @unique @map("checkout_session_id")
+  paymentIntentId   String?     @map("payment_intent_id")
+  planId            String?     @map("plan_id")
+  productId         String?     @map("product_id")
+  product           Product?    @relation(fields: [productId], references: [id], onDelete: SetNull)
+  sellerId          String?     @map("seller_id")
+  seller            Seller?     @relation(fields: [sellerId], references: [id], onDelete: SetNull)
+  customerEmail     String?     @map("customer_email")
+  amountTotal       Int         @map("amount_total")
+  platformFee       Int?        @map("platform_fee")
+  sellerAmount      Int?        @map("seller_amount")
+  currency          String      @default("usd")
+  status            OrderStatus
+  deliveredAt       DateTime?   @map("delivered_at")
+  downloads         Download[]
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
+
+  @@index([paymentIntentId], name: "orders_payment_intent_id_idx")
+  @@index([productId], name: "orders_product_id_idx")
+  @@index([sellerId], name: "orders_seller_id_idx")
+  @@index([status], name: "orders_status_idx")
+  @@map("orders")
+}
+
+model ProcessedEvent {
+  stripeEventId String   @id @map("stripe_event_id")
+  type          String
+  processedAt   DateTime @default(now()) @map("processed_at")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@index([type], name: "processed_events_type_idx")
+  @@map("processed_events")
+}
+
+// Not used yet. Implemented in a later task.
+model Download {
+  id            String   @id @default(cuid())
+  orderId       String   @map("order_id")
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  token         String   @unique
+  expiresAt     DateTime @map("expires_at")
+  downloadCount Int      @default(0) @map("download_count")
+  maxDownloads  Int      @map("max_downloads")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@index([orderId], name: "downloads_order_id_idx")
+  @@map("downloads")
+}

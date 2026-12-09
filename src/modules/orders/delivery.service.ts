@@ -6,15 +6,15 @@ import type { Order } from './order.types.js';
 export class DeliveryService {
   constructor(private readonly logger: PinoLogger) {}
 
-  async sendDownloadEmail(order: Order): Promise<void> {
+  async sendDownloadEmail(order: Order, eventId?: string): Promise<void> {
     // TODO: Replace this placeholder with the real email and download-delivery provider.
     this.logger.info(
       {
-        email: order.customerEmail,
-        planId: order.planId,
         orderId: order.id,
+        eventId: eventId ?? null,
+        planId: order.planId,
       },
-      `would send download email to ${order.customerEmail ?? '<unknown>'} for plan ${order.planId}`,
+      `would send download email for plan ${order.planId}`,
     );
   }
 }
