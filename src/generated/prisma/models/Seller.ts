@@ -28,10 +28,14 @@ export type SellerMinAggregateOutputType = {
   id: string | null
   userId: string | null
   displayName: string | null
+  country: string | null
   stripeAccountId: string | null
   onboardingStatus: $Enums.OnboardingStatus | null
   chargesEnabled: boolean | null
   payoutsEnabled: boolean | null
+  requirementsDue: boolean | null
+  disabledReason: string | null
+  lastSyncedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -40,10 +44,14 @@ export type SellerMaxAggregateOutputType = {
   id: string | null
   userId: string | null
   displayName: string | null
+  country: string | null
   stripeAccountId: string | null
   onboardingStatus: $Enums.OnboardingStatus | null
   chargesEnabled: boolean | null
   payoutsEnabled: boolean | null
+  requirementsDue: boolean | null
+  disabledReason: string | null
+  lastSyncedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -52,10 +60,14 @@ export type SellerCountAggregateOutputType = {
   id: number
   userId: number
   displayName: number
+  country: number
   stripeAccountId: number
   onboardingStatus: number
   chargesEnabled: number
   payoutsEnabled: number
+  requirementsDue: number
+  disabledReason: number
+  lastSyncedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -66,10 +78,14 @@ export type SellerMinAggregateInputType = {
   id?: true
   userId?: true
   displayName?: true
+  country?: true
   stripeAccountId?: true
   onboardingStatus?: true
   chargesEnabled?: true
   payoutsEnabled?: true
+  requirementsDue?: true
+  disabledReason?: true
+  lastSyncedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -78,10 +94,14 @@ export type SellerMaxAggregateInputType = {
   id?: true
   userId?: true
   displayName?: true
+  country?: true
   stripeAccountId?: true
   onboardingStatus?: true
   chargesEnabled?: true
   payoutsEnabled?: true
+  requirementsDue?: true
+  disabledReason?: true
+  lastSyncedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -90,10 +110,14 @@ export type SellerCountAggregateInputType = {
   id?: true
   userId?: true
   displayName?: true
+  country?: true
   stripeAccountId?: true
   onboardingStatus?: true
   chargesEnabled?: true
   payoutsEnabled?: true
+  requirementsDue?: true
+  disabledReason?: true
+  lastSyncedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -175,10 +199,14 @@ export type SellerGroupByOutputType = {
   id: string
   userId: string
   displayName: string
+  country: string | null
   stripeAccountId: string | null
   onboardingStatus: $Enums.OnboardingStatus
   chargesEnabled: boolean
   payoutsEnabled: boolean
+  requirementsDue: boolean
+  disabledReason: string | null
+  lastSyncedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: SellerCountAggregateOutputType | null
@@ -208,10 +236,14 @@ export type SellerWhereInput = {
   id?: Prisma.StringFilter<"Seller"> | string
   userId?: Prisma.StringFilter<"Seller"> | string
   displayName?: Prisma.StringFilter<"Seller"> | string
+  country?: Prisma.StringNullableFilter<"Seller"> | string | null
   stripeAccountId?: Prisma.StringNullableFilter<"Seller"> | string | null
   onboardingStatus?: Prisma.EnumOnboardingStatusFilter<"Seller"> | $Enums.OnboardingStatus
   chargesEnabled?: Prisma.BoolFilter<"Seller"> | boolean
   payoutsEnabled?: Prisma.BoolFilter<"Seller"> | boolean
+  requirementsDue?: Prisma.BoolFilter<"Seller"> | boolean
+  disabledReason?: Prisma.StringNullableFilter<"Seller"> | string | null
+  lastSyncedAt?: Prisma.DateTimeNullableFilter<"Seller"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Seller"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Seller"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -223,10 +255,14 @@ export type SellerOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   displayName?: Prisma.SortOrder
+  country?: Prisma.SortOrderInput | Prisma.SortOrder
   stripeAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
   onboardingStatus?: Prisma.SortOrder
   chargesEnabled?: Prisma.SortOrder
   payoutsEnabled?: Prisma.SortOrder
+  requirementsDue?: Prisma.SortOrder
+  disabledReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastSyncedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -242,9 +278,13 @@ export type SellerWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.SellerWhereInput[]
   NOT?: Prisma.SellerWhereInput | Prisma.SellerWhereInput[]
   displayName?: Prisma.StringFilter<"Seller"> | string
+  country?: Prisma.StringNullableFilter<"Seller"> | string | null
   onboardingStatus?: Prisma.EnumOnboardingStatusFilter<"Seller"> | $Enums.OnboardingStatus
   chargesEnabled?: Prisma.BoolFilter<"Seller"> | boolean
   payoutsEnabled?: Prisma.BoolFilter<"Seller"> | boolean
+  requirementsDue?: Prisma.BoolFilter<"Seller"> | boolean
+  disabledReason?: Prisma.StringNullableFilter<"Seller"> | string | null
+  lastSyncedAt?: Prisma.DateTimeNullableFilter<"Seller"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Seller"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Seller"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -256,10 +296,14 @@ export type SellerOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   displayName?: Prisma.SortOrder
+  country?: Prisma.SortOrderInput | Prisma.SortOrder
   stripeAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
   onboardingStatus?: Prisma.SortOrder
   chargesEnabled?: Prisma.SortOrder
   payoutsEnabled?: Prisma.SortOrder
+  requirementsDue?: Prisma.SortOrder
+  disabledReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastSyncedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.SellerCountOrderByAggregateInput
@@ -274,10 +318,14 @@ export type SellerScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Seller"> | string
   userId?: Prisma.StringWithAggregatesFilter<"Seller"> | string
   displayName?: Prisma.StringWithAggregatesFilter<"Seller"> | string
+  country?: Prisma.StringNullableWithAggregatesFilter<"Seller"> | string | null
   stripeAccountId?: Prisma.StringNullableWithAggregatesFilter<"Seller"> | string | null
   onboardingStatus?: Prisma.EnumOnboardingStatusWithAggregatesFilter<"Seller"> | $Enums.OnboardingStatus
   chargesEnabled?: Prisma.BoolWithAggregatesFilter<"Seller"> | boolean
   payoutsEnabled?: Prisma.BoolWithAggregatesFilter<"Seller"> | boolean
+  requirementsDue?: Prisma.BoolWithAggregatesFilter<"Seller"> | boolean
+  disabledReason?: Prisma.StringNullableWithAggregatesFilter<"Seller"> | string | null
+  lastSyncedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Seller"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Seller"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Seller"> | Date | string
 }
@@ -285,10 +333,14 @@ export type SellerScalarWhereWithAggregatesInput = {
 export type SellerCreateInput = {
   id?: string
   displayName: string
+  country?: string | null
   stripeAccountId?: string | null
   onboardingStatus?: $Enums.OnboardingStatus
   chargesEnabled?: boolean
   payoutsEnabled?: boolean
+  requirementsDue?: boolean
+  disabledReason?: string | null
+  lastSyncedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutSellerInput
@@ -300,10 +352,14 @@ export type SellerUncheckedCreateInput = {
   id?: string
   userId: string
   displayName: string
+  country?: string | null
   stripeAccountId?: string | null
   onboardingStatus?: $Enums.OnboardingStatus
   chargesEnabled?: boolean
   payoutsEnabled?: boolean
+  requirementsDue?: boolean
+  disabledReason?: string | null
+  lastSyncedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutSellerInput
@@ -313,10 +369,14 @@ export type SellerUncheckedCreateInput = {
 export type SellerUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stripeAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   onboardingStatus?: Prisma.EnumOnboardingStatusFieldUpdateOperationsInput | $Enums.OnboardingStatus
   chargesEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payoutsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requirementsDue?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutSellerNestedInput
@@ -328,10 +388,14 @@ export type SellerUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stripeAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   onboardingStatus?: Prisma.EnumOnboardingStatusFieldUpdateOperationsInput | $Enums.OnboardingStatus
   chargesEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payoutsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requirementsDue?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.ProductUncheckedUpdateManyWithoutSellerNestedInput
@@ -342,10 +406,14 @@ export type SellerCreateManyInput = {
   id?: string
   userId: string
   displayName: string
+  country?: string | null
   stripeAccountId?: string | null
   onboardingStatus?: $Enums.OnboardingStatus
   chargesEnabled?: boolean
   payoutsEnabled?: boolean
+  requirementsDue?: boolean
+  disabledReason?: string | null
+  lastSyncedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -353,10 +421,14 @@ export type SellerCreateManyInput = {
 export type SellerUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stripeAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   onboardingStatus?: Prisma.EnumOnboardingStatusFieldUpdateOperationsInput | $Enums.OnboardingStatus
   chargesEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payoutsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requirementsDue?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -365,10 +437,14 @@ export type SellerUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stripeAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   onboardingStatus?: Prisma.EnumOnboardingStatusFieldUpdateOperationsInput | $Enums.OnboardingStatus
   chargesEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payoutsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requirementsDue?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -382,10 +458,14 @@ export type SellerCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   displayName?: Prisma.SortOrder
+  country?: Prisma.SortOrder
   stripeAccountId?: Prisma.SortOrder
   onboardingStatus?: Prisma.SortOrder
   chargesEnabled?: Prisma.SortOrder
   payoutsEnabled?: Prisma.SortOrder
+  requirementsDue?: Prisma.SortOrder
+  disabledReason?: Prisma.SortOrder
+  lastSyncedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -394,10 +474,14 @@ export type SellerMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   displayName?: Prisma.SortOrder
+  country?: Prisma.SortOrder
   stripeAccountId?: Prisma.SortOrder
   onboardingStatus?: Prisma.SortOrder
   chargesEnabled?: Prisma.SortOrder
   payoutsEnabled?: Prisma.SortOrder
+  requirementsDue?: Prisma.SortOrder
+  disabledReason?: Prisma.SortOrder
+  lastSyncedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -406,10 +490,14 @@ export type SellerMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   displayName?: Prisma.SortOrder
+  country?: Prisma.SortOrder
   stripeAccountId?: Prisma.SortOrder
   onboardingStatus?: Prisma.SortOrder
   chargesEnabled?: Prisma.SortOrder
   payoutsEnabled?: Prisma.SortOrder
+  requirementsDue?: Prisma.SortOrder
+  disabledReason?: Prisma.SortOrder
+  lastSyncedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -459,6 +547,10 @@ export type BoolFieldUpdateOperationsInput = {
   set?: boolean
 }
 
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
 export type SellerCreateNestedOneWithoutProductsInput = {
   create?: Prisma.XOR<Prisma.SellerCreateWithoutProductsInput, Prisma.SellerUncheckedCreateWithoutProductsInput>
   connectOrCreate?: Prisma.SellerCreateOrConnectWithoutProductsInput
@@ -492,10 +584,14 @@ export type SellerUpdateOneWithoutOrdersNestedInput = {
 export type SellerCreateWithoutUserInput = {
   id?: string
   displayName: string
+  country?: string | null
   stripeAccountId?: string | null
   onboardingStatus?: $Enums.OnboardingStatus
   chargesEnabled?: boolean
   payoutsEnabled?: boolean
+  requirementsDue?: boolean
+  disabledReason?: string | null
+  lastSyncedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.ProductCreateNestedManyWithoutSellerInput
@@ -505,10 +601,14 @@ export type SellerCreateWithoutUserInput = {
 export type SellerUncheckedCreateWithoutUserInput = {
   id?: string
   displayName: string
+  country?: string | null
   stripeAccountId?: string | null
   onboardingStatus?: $Enums.OnboardingStatus
   chargesEnabled?: boolean
   payoutsEnabled?: boolean
+  requirementsDue?: boolean
+  disabledReason?: string | null
+  lastSyncedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutSellerInput
@@ -534,10 +634,14 @@ export type SellerUpdateToOneWithWhereWithoutUserInput = {
 export type SellerUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stripeAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   onboardingStatus?: Prisma.EnumOnboardingStatusFieldUpdateOperationsInput | $Enums.OnboardingStatus
   chargesEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payoutsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requirementsDue?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.ProductUpdateManyWithoutSellerNestedInput
@@ -547,10 +651,14 @@ export type SellerUpdateWithoutUserInput = {
 export type SellerUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stripeAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   onboardingStatus?: Prisma.EnumOnboardingStatusFieldUpdateOperationsInput | $Enums.OnboardingStatus
   chargesEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payoutsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requirementsDue?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.ProductUncheckedUpdateManyWithoutSellerNestedInput
@@ -560,10 +668,14 @@ export type SellerUncheckedUpdateWithoutUserInput = {
 export type SellerCreateWithoutProductsInput = {
   id?: string
   displayName: string
+  country?: string | null
   stripeAccountId?: string | null
   onboardingStatus?: $Enums.OnboardingStatus
   chargesEnabled?: boolean
   payoutsEnabled?: boolean
+  requirementsDue?: boolean
+  disabledReason?: string | null
+  lastSyncedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutSellerInput
@@ -574,10 +686,14 @@ export type SellerUncheckedCreateWithoutProductsInput = {
   id?: string
   userId: string
   displayName: string
+  country?: string | null
   stripeAccountId?: string | null
   onboardingStatus?: $Enums.OnboardingStatus
   chargesEnabled?: boolean
   payoutsEnabled?: boolean
+  requirementsDue?: boolean
+  disabledReason?: string | null
+  lastSyncedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
@@ -602,10 +718,14 @@ export type SellerUpdateToOneWithWhereWithoutProductsInput = {
 export type SellerUpdateWithoutProductsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stripeAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   onboardingStatus?: Prisma.EnumOnboardingStatusFieldUpdateOperationsInput | $Enums.OnboardingStatus
   chargesEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payoutsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requirementsDue?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutSellerNestedInput
@@ -616,10 +736,14 @@ export type SellerUncheckedUpdateWithoutProductsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stripeAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   onboardingStatus?: Prisma.EnumOnboardingStatusFieldUpdateOperationsInput | $Enums.OnboardingStatus
   chargesEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payoutsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requirementsDue?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
@@ -628,10 +752,14 @@ export type SellerUncheckedUpdateWithoutProductsInput = {
 export type SellerCreateWithoutOrdersInput = {
   id?: string
   displayName: string
+  country?: string | null
   stripeAccountId?: string | null
   onboardingStatus?: $Enums.OnboardingStatus
   chargesEnabled?: boolean
   payoutsEnabled?: boolean
+  requirementsDue?: boolean
+  disabledReason?: string | null
+  lastSyncedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutSellerInput
@@ -642,10 +770,14 @@ export type SellerUncheckedCreateWithoutOrdersInput = {
   id?: string
   userId: string
   displayName: string
+  country?: string | null
   stripeAccountId?: string | null
   onboardingStatus?: $Enums.OnboardingStatus
   chargesEnabled?: boolean
   payoutsEnabled?: boolean
+  requirementsDue?: boolean
+  disabledReason?: string | null
+  lastSyncedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutSellerInput
@@ -670,10 +802,14 @@ export type SellerUpdateToOneWithWhereWithoutOrdersInput = {
 export type SellerUpdateWithoutOrdersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stripeAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   onboardingStatus?: Prisma.EnumOnboardingStatusFieldUpdateOperationsInput | $Enums.OnboardingStatus
   chargesEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payoutsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requirementsDue?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutSellerNestedInput
@@ -684,10 +820,14 @@ export type SellerUncheckedUpdateWithoutOrdersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   stripeAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   onboardingStatus?: Prisma.EnumOnboardingStatusFieldUpdateOperationsInput | $Enums.OnboardingStatus
   chargesEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   payoutsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  requirementsDue?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  disabledReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.ProductUncheckedUpdateManyWithoutSellerNestedInput
@@ -737,10 +877,14 @@ export type SellerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   id?: boolean
   userId?: boolean
   displayName?: boolean
+  country?: boolean
   stripeAccountId?: boolean
   onboardingStatus?: boolean
   chargesEnabled?: boolean
   payoutsEnabled?: boolean
+  requirementsDue?: boolean
+  disabledReason?: boolean
+  lastSyncedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -753,10 +897,14 @@ export type SellerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   id?: boolean
   userId?: boolean
   displayName?: boolean
+  country?: boolean
   stripeAccountId?: boolean
   onboardingStatus?: boolean
   chargesEnabled?: boolean
   payoutsEnabled?: boolean
+  requirementsDue?: boolean
+  disabledReason?: boolean
+  lastSyncedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -766,10 +914,14 @@ export type SellerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   id?: boolean
   userId?: boolean
   displayName?: boolean
+  country?: boolean
   stripeAccountId?: boolean
   onboardingStatus?: boolean
   chargesEnabled?: boolean
   payoutsEnabled?: boolean
+  requirementsDue?: boolean
+  disabledReason?: boolean
+  lastSyncedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -779,15 +931,19 @@ export type SellerSelectScalar = {
   id?: boolean
   userId?: boolean
   displayName?: boolean
+  country?: boolean
   stripeAccountId?: boolean
   onboardingStatus?: boolean
   chargesEnabled?: boolean
   payoutsEnabled?: boolean
+  requirementsDue?: boolean
+  disabledReason?: boolean
+  lastSyncedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type SellerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "displayName" | "stripeAccountId" | "onboardingStatus" | "chargesEnabled" | "payoutsEnabled" | "createdAt" | "updatedAt", ExtArgs["result"]["seller"]>
+export type SellerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "displayName" | "country" | "stripeAccountId" | "onboardingStatus" | "chargesEnabled" | "payoutsEnabled" | "requirementsDue" | "disabledReason" | "lastSyncedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["seller"]>
 export type SellerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   products?: boolean | Prisma.Seller$productsArgs<ExtArgs>
@@ -812,10 +968,14 @@ export type $SellerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     id: string
     userId: string
     displayName: string
+    country: string | null
     stripeAccountId: string | null
     onboardingStatus: $Enums.OnboardingStatus
     chargesEnabled: boolean
     payoutsEnabled: boolean
+    requirementsDue: boolean
+    disabledReason: string | null
+    lastSyncedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["seller"]>
@@ -1247,10 +1407,14 @@ export interface SellerFieldRefs {
   readonly id: Prisma.FieldRef<"Seller", 'String'>
   readonly userId: Prisma.FieldRef<"Seller", 'String'>
   readonly displayName: Prisma.FieldRef<"Seller", 'String'>
+  readonly country: Prisma.FieldRef<"Seller", 'String'>
   readonly stripeAccountId: Prisma.FieldRef<"Seller", 'String'>
   readonly onboardingStatus: Prisma.FieldRef<"Seller", 'OnboardingStatus'>
   readonly chargesEnabled: Prisma.FieldRef<"Seller", 'Boolean'>
   readonly payoutsEnabled: Prisma.FieldRef<"Seller", 'Boolean'>
+  readonly requirementsDue: Prisma.FieldRef<"Seller", 'Boolean'>
+  readonly disabledReason: Prisma.FieldRef<"Seller", 'String'>
+  readonly lastSyncedAt: Prisma.FieldRef<"Seller", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Seller", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Seller", 'DateTime'>
 }

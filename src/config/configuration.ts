@@ -13,6 +13,7 @@ export interface AppConfiguration {
   stripe: {
     secretKey?: string;
     webhookSecret?: string;
+    connectWebhookSecret?: string;
   };
   clerk: {
     secretKey?: string;
@@ -24,6 +25,16 @@ export interface AppConfiguration {
     url?: string;
     testUrl?: string;
     directUrl?: string;
+  };
+  storage: {
+    endpoint?: string;
+    region?: string;
+    bucket?: string;
+    accessKeyId?: string;
+    secretAccessKey?: string;
+    publicAssetsBaseUrl?: string;
+    maxProductFileMb: number;
+    maxCoverImageMb: number;
   };
   throttle: {
     ttl: number;
@@ -52,6 +63,7 @@ export function createConfiguration(
     stripe: {
       secretKey: environment.STRIPE_SECRET_KEY,
       webhookSecret: environment.STRIPE_WEBHOOK_SECRET,
+      connectWebhookSecret: environment.STRIPE_CONNECT_WEBHOOK_SECRET,
     },
     clerk: {
       secretKey: environment.CLERK_SECRET_KEY,
@@ -66,6 +78,16 @@ export function createConfiguration(
           : environment.DATABASE_URL,
       testUrl: environment.DATABASE_URL_TEST,
       directUrl: environment.DIRECT_URL,
+    },
+    storage: {
+      endpoint: environment.S3_ENDPOINT,
+      region: environment.S3_REGION,
+      bucket: environment.S3_BUCKET,
+      accessKeyId: environment.S3_ACCESS_KEY_ID,
+      secretAccessKey: environment.S3_SECRET_ACCESS_KEY,
+      publicAssetsBaseUrl: environment.S3_PUBLIC_ASSETS_BASE_URL,
+      maxProductFileMb: environment.MAX_PRODUCT_FILE_MB,
+      maxCoverImageMb: environment.MAX_COVER_IMAGE_MB,
     },
     throttle: { ttl: 60_000, limit: 60 },
     logging: {
@@ -90,6 +112,10 @@ export class AppConfigService {
       STRIPE_WEBHOOK_SECRET: configService.get('STRIPE_WEBHOOK_SECRET', {
         infer: true,
       }),
+      STRIPE_CONNECT_WEBHOOK_SECRET: configService.get(
+        'STRIPE_CONNECT_WEBHOOK_SECRET',
+        { infer: true },
+      ),
       CLERK_SECRET_KEY: configService.get('CLERK_SECRET_KEY', { infer: true }),
       CLERK_PUBLISHABLE_KEY: configService.get('CLERK_PUBLISHABLE_KEY', {
         infer: true,
@@ -104,6 +130,23 @@ export class AppConfigService {
         infer: true,
       }),
       DIRECT_URL: configService.get('DIRECT_URL', { infer: true }),
+      S3_ENDPOINT: configService.get('S3_ENDPOINT', { infer: true }),
+      S3_REGION: configService.get('S3_REGION', { infer: true }),
+      S3_BUCKET: configService.get('S3_BUCKET', { infer: true }),
+      S3_ACCESS_KEY_ID: configService.get('S3_ACCESS_KEY_ID', { infer: true }),
+      S3_SECRET_ACCESS_KEY: configService.get('S3_SECRET_ACCESS_KEY', {
+        infer: true,
+      }),
+      S3_PUBLIC_ASSETS_BASE_URL: configService.get(
+        'S3_PUBLIC_ASSETS_BASE_URL',
+        { infer: true },
+      ),
+      MAX_PRODUCT_FILE_MB: configService.getOrThrow('MAX_PRODUCT_FILE_MB', {
+        infer: true,
+      }),
+      MAX_COVER_IMAGE_MB: configService.getOrThrow('MAX_COVER_IMAGE_MB', {
+        infer: true,
+      }),
       LOG_LEVEL: configService.getOrThrow('LOG_LEVEL', { infer: true }),
       OBSERVE_APP_KEY: configService.get('OBSERVE_APP_KEY', { infer: true }),
       OBSERVE_APP_SECRET: configService.get('OBSERVE_APP_SECRET', {
@@ -126,6 +169,9 @@ export class AppConfigService {
 
   get database(): AppConfiguration['database'] {
     return this.values.database;
+  }
+  get storage(): AppConfiguration['storage'] {
+    return this.values.storage;
   }
 
   get throttle(): AppConfiguration['throttle'] {

@@ -92,10 +92,14 @@ export const SellerScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   displayName: 'displayName',
+  country: 'country',
   stripeAccountId: 'stripeAccountId',
   onboardingStatus: 'onboardingStatus',
   chargesEnabled: 'chargesEnabled',
   payoutsEnabled: 'payoutsEnabled',
+  requirementsDue: 'requirementsDue',
+  disabledReason: 'disabledReason',
+  lastSyncedAt: 'lastSyncedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -112,6 +116,13 @@ export const ProductScalarFieldEnum = {
   priceInCents: 'priceInCents',
   currency: 'currency',
   fileKey: 'fileKey',
+  coverImageKey: 'coverImageKey',
+  fileName: 'fileName',
+  fileSize: 'fileSize',
+  fileContentType: 'fileContentType',
+  fileUploadedAt: 'fileUploadedAt',
+  rejectionReason: 'rejectionReason',
+  publishedAt: 'publishedAt',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

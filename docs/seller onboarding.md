@@ -22,7 +22,7 @@ Add to the zod schema, typed config, and `.env.example` (with comments): `STRIPE
 All routes require authentication (global guard) and these roles:
 - `POST /sellers` (role BUYER or SELLER): "become a seller". Body `{ displayName }` (3-60 chars, trimmed). Creates the `Seller` row and promotes the user to SELLER in a transaction. Idempotent: if the seller already exists, return it.
 - `GET /sellers/me` (SELLER, ADMIN): returns `{ displayName, onboardingStatus, chargesEnabled, payoutsEnabled, requirementsDue (boolean), lastSyncedAt }`. Do NOT return the Stripe account id.
-- `POST /sellers/me/onboarding-link` (SELLER): creates the connected account if it does not exist yet, then creates an Account Link for hosted onboarding with `return` and `refresh` URLs pointing to the frontend (`/dashboard/seller/onboarding/return` and `/dashboard/seller/onboarding/refresh`). Returns `{ url }`. Account creation MUST be idempotent and race-safe: use a Stripe idempotency key derived from the seller id AND a database uniqueness guard, so two parallel clicks never create two Stripe accounts. Prefill known data (email, display name) as the docs allow. Store `stripeAccountId` before returning.
+- `POST /sellers/me/onboarding-link` (SELLER): accepts a seller country as a two-letter ISO code; creates the connected account if it does not exist yet, then creates an Account Link for hosted onboarding with `return` and `refresh` URLs pointing to the frontend (`/dashboard/seller/onboarding/return` and `/dashboard/seller/onboarding/refresh`). Returns `{ url }`. Account creation MUST be idempotent and race-safe: use a Stripe idempotency key derived from the seller id AND a database uniqueness guard, so two parallel clicks never create two Stripe accounts. Prefill known data (email, display name) as the docs allow. Store `stripeAccountId` and country before returning.
 - `POST /sellers/me/sync` (SELLER): fetches the account's CURRENT state from Stripe and updates the seller (see section 4). Returns the same shape as `GET /sellers/me`. Rate limit it (for example 10 per minute per user).
 - `POST /sellers/me/dashboard-link` (SELLER, only when onboarding is not NOT_STARTED): returns `{ url }` to the Stripe Express dashboard using the mechanism the current docs describe for the chosen account setup.
 - Apply moderate rate limits to every route above. Add Swagger decorators.
@@ -75,3 +75,17 @@ Update both READMEs: Stripe Dashboard steps (enable Connect, create a second eve
 - Start both apps and verify: a signed-in BUYER can become a seller; the onboarding link redirects to Stripe's hosted onboarding; after completing test onboarding the return page shows COMPLETE (or tell me honestly what you could not verify without real Stripe access); the guest Stripe checkout and snapshot webhook still work.
 - Give me: files created or changed per app, SDK and API versions, the Accounts v2 configuration you chose and why, any deviation from this spec, test results, anything you could not verify, and recommended next steps.
 - Do NOT commit.
+
+## Implementation status — 2026-12-15
+
+**Implemented:** Backend and frontend requirements in this document have been implemented, including seller creation and role promotion, Stripe Accounts v2 hosted onboarding and Express dashboard links, persisted status sync, thin Connect webhook handling with deduplication, snapshot `account.updated` sync, seller dashboard/return/refresh pages, navigation, and README updates. The Stripe Node SDK is 23.2.0; checkout and payment webhooks remain on the default API version `2026-11-18.endive`, while Accounts v2 Connect calls use `2026-12-16.endive` per request. Connect accounts request merchant `card_payments` and recipient `stripe_balance.stripe_transfers`; the platform is configured as fees and losses collector. Destination-charge checkout remains the explicitly later task in this document.
+
+Automated checks passed: backend typecheck and lint; backend unit tests (35 passed, 5 skipped); backend e2e tests (24 passed); frontend typecheck and lint.
+
+**Pending before acceptance:**
+
+- Apply the new Prisma migration to the intended development database (`cd backend; npm run db:migrate`).
+- Enable Connect in the intended Stripe sandbox, create a separate thin event destination, and configure its signing secret in `backend/.env`.
+- Complete the hosted test onboarding with a test Clerk user and verify the actual account capabilities/status on return. This Stripe-hosted flow was not verified during implementation.
+- Confirm the requested capabilities and onboarding requirements are valid for the platform’s target country and Stripe account configuration.
+- Run both production builds and verify the flow with production domains and webhook destinations before deployment.

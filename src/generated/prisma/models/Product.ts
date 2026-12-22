@@ -28,10 +28,12 @@ export type AggregateProduct = {
 
 export type ProductAvgAggregateOutputType = {
   priceInCents: number | null
+  fileSize: number | null
 }
 
 export type ProductSumAggregateOutputType = {
   priceInCents: number | null
+  fileSize: bigint | null
 }
 
 export type ProductMinAggregateOutputType = {
@@ -43,6 +45,13 @@ export type ProductMinAggregateOutputType = {
   priceInCents: number | null
   currency: string | null
   fileKey: string | null
+  coverImageKey: string | null
+  fileName: string | null
+  fileSize: bigint | null
+  fileContentType: string | null
+  fileUploadedAt: Date | null
+  rejectionReason: string | null
+  publishedAt: Date | null
   status: $Enums.ProductStatus | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -57,6 +66,13 @@ export type ProductMaxAggregateOutputType = {
   priceInCents: number | null
   currency: string | null
   fileKey: string | null
+  coverImageKey: string | null
+  fileName: string | null
+  fileSize: bigint | null
+  fileContentType: string | null
+  fileUploadedAt: Date | null
+  rejectionReason: string | null
+  publishedAt: Date | null
   status: $Enums.ProductStatus | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -71,6 +87,13 @@ export type ProductCountAggregateOutputType = {
   priceInCents: number
   currency: number
   fileKey: number
+  coverImageKey: number
+  fileName: number
+  fileSize: number
+  fileContentType: number
+  fileUploadedAt: number
+  rejectionReason: number
+  publishedAt: number
   status: number
   createdAt: number
   updatedAt: number
@@ -80,10 +103,12 @@ export type ProductCountAggregateOutputType = {
 
 export type ProductAvgAggregateInputType = {
   priceInCents?: true
+  fileSize?: true
 }
 
 export type ProductSumAggregateInputType = {
   priceInCents?: true
+  fileSize?: true
 }
 
 export type ProductMinAggregateInputType = {
@@ -95,6 +120,13 @@ export type ProductMinAggregateInputType = {
   priceInCents?: true
   currency?: true
   fileKey?: true
+  coverImageKey?: true
+  fileName?: true
+  fileSize?: true
+  fileContentType?: true
+  fileUploadedAt?: true
+  rejectionReason?: true
+  publishedAt?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -109,6 +141,13 @@ export type ProductMaxAggregateInputType = {
   priceInCents?: true
   currency?: true
   fileKey?: true
+  coverImageKey?: true
+  fileName?: true
+  fileSize?: true
+  fileContentType?: true
+  fileUploadedAt?: true
+  rejectionReason?: true
+  publishedAt?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -123,6 +162,13 @@ export type ProductCountAggregateInputType = {
   priceInCents?: true
   currency?: true
   fileKey?: true
+  coverImageKey?: true
+  fileName?: true
+  fileSize?: true
+  fileContentType?: true
+  fileUploadedAt?: true
+  rejectionReason?: true
+  publishedAt?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -224,6 +270,13 @@ export type ProductGroupByOutputType = {
   priceInCents: number
   currency: string
   fileKey: string | null
+  coverImageKey: string | null
+  fileName: string | null
+  fileSize: bigint | null
+  fileContentType: string | null
+  fileUploadedAt: Date | null
+  rejectionReason: string | null
+  publishedAt: Date | null
   status: $Enums.ProductStatus
   createdAt: Date
   updatedAt: Date
@@ -261,6 +314,13 @@ export type ProductWhereInput = {
   priceInCents?: Prisma.IntFilter<"Product"> | number
   currency?: Prisma.StringFilter<"Product"> | string
   fileKey?: Prisma.StringNullableFilter<"Product"> | string | null
+  coverImageKey?: Prisma.StringNullableFilter<"Product"> | string | null
+  fileName?: Prisma.StringNullableFilter<"Product"> | string | null
+  fileSize?: Prisma.BigIntNullableFilter<"Product"> | bigint | number | null
+  fileContentType?: Prisma.StringNullableFilter<"Product"> | string | null
+  fileUploadedAt?: Prisma.DateTimeNullableFilter<"Product"> | Date | string | null
+  rejectionReason?: Prisma.StringNullableFilter<"Product"> | string | null
+  publishedAt?: Prisma.DateTimeNullableFilter<"Product"> | Date | string | null
   status?: Prisma.EnumProductStatusFilter<"Product"> | $Enums.ProductStatus
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Product"> | Date | string
@@ -277,6 +337,13 @@ export type ProductOrderByWithRelationInput = {
   priceInCents?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   fileKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  coverImageKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  fileName?: Prisma.SortOrderInput | Prisma.SortOrder
+  fileSize?: Prisma.SortOrderInput | Prisma.SortOrder
+  fileContentType?: Prisma.SortOrderInput | Prisma.SortOrder
+  fileUploadedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -296,6 +363,13 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   priceInCents?: Prisma.IntFilter<"Product"> | number
   currency?: Prisma.StringFilter<"Product"> | string
   fileKey?: Prisma.StringNullableFilter<"Product"> | string | null
+  coverImageKey?: Prisma.StringNullableFilter<"Product"> | string | null
+  fileName?: Prisma.StringNullableFilter<"Product"> | string | null
+  fileSize?: Prisma.BigIntNullableFilter<"Product"> | bigint | number | null
+  fileContentType?: Prisma.StringNullableFilter<"Product"> | string | null
+  fileUploadedAt?: Prisma.DateTimeNullableFilter<"Product"> | Date | string | null
+  rejectionReason?: Prisma.StringNullableFilter<"Product"> | string | null
+  publishedAt?: Prisma.DateTimeNullableFilter<"Product"> | Date | string | null
   status?: Prisma.EnumProductStatusFilter<"Product"> | $Enums.ProductStatus
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Product"> | Date | string
@@ -312,6 +386,13 @@ export type ProductOrderByWithAggregationInput = {
   priceInCents?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   fileKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  coverImageKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  fileName?: Prisma.SortOrderInput | Prisma.SortOrder
+  fileSize?: Prisma.SortOrderInput | Prisma.SortOrder
+  fileContentType?: Prisma.SortOrderInput | Prisma.SortOrder
+  fileUploadedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -334,6 +415,13 @@ export type ProductScalarWhereWithAggregatesInput = {
   priceInCents?: Prisma.IntWithAggregatesFilter<"Product"> | number
   currency?: Prisma.StringWithAggregatesFilter<"Product"> | string
   fileKey?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
+  coverImageKey?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
+  fileName?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
+  fileSize?: Prisma.BigIntNullableWithAggregatesFilter<"Product"> | bigint | number | null
+  fileContentType?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
+  fileUploadedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Product"> | Date | string | null
+  rejectionReason?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
+  publishedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Product"> | Date | string | null
   status?: Prisma.EnumProductStatusWithAggregatesFilter<"Product"> | $Enums.ProductStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Product"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Product"> | Date | string
@@ -347,6 +435,13 @@ export type ProductCreateInput = {
   priceInCents: number
   currency?: string
   fileKey?: string | null
+  coverImageKey?: string | null
+  fileName?: string | null
+  fileSize?: bigint | number | null
+  fileContentType?: string | null
+  fileUploadedAt?: Date | string | null
+  rejectionReason?: string | null
+  publishedAt?: Date | string | null
   status?: $Enums.ProductStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -363,6 +458,13 @@ export type ProductUncheckedCreateInput = {
   priceInCents: number
   currency?: string
   fileKey?: string | null
+  coverImageKey?: string | null
+  fileName?: string | null
+  fileSize?: bigint | number | null
+  fileContentType?: string | null
+  fileUploadedAt?: Date | string | null
+  rejectionReason?: string | null
+  publishedAt?: Date | string | null
   status?: $Enums.ProductStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -377,6 +479,13 @@ export type ProductUpdateInput = {
   priceInCents?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   fileKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  fileContentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileUploadedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -393,6 +502,13 @@ export type ProductUncheckedUpdateInput = {
   priceInCents?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   fileKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  fileContentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileUploadedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -408,6 +524,13 @@ export type ProductCreateManyInput = {
   priceInCents: number
   currency?: string
   fileKey?: string | null
+  coverImageKey?: string | null
+  fileName?: string | null
+  fileSize?: bigint | number | null
+  fileContentType?: string | null
+  fileUploadedAt?: Date | string | null
+  rejectionReason?: string | null
+  publishedAt?: Date | string | null
   status?: $Enums.ProductStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -421,6 +544,13 @@ export type ProductUpdateManyMutationInput = {
   priceInCents?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   fileKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  fileContentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileUploadedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -435,6 +565,13 @@ export type ProductUncheckedUpdateManyInput = {
   priceInCents?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   fileKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  fileContentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileUploadedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -459,6 +596,13 @@ export type ProductCountOrderByAggregateInput = {
   priceInCents?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   fileKey?: Prisma.SortOrder
+  coverImageKey?: Prisma.SortOrder
+  fileName?: Prisma.SortOrder
+  fileSize?: Prisma.SortOrder
+  fileContentType?: Prisma.SortOrder
+  fileUploadedAt?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
+  publishedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -466,6 +610,7 @@ export type ProductCountOrderByAggregateInput = {
 
 export type ProductAvgOrderByAggregateInput = {
   priceInCents?: Prisma.SortOrder
+  fileSize?: Prisma.SortOrder
 }
 
 export type ProductMaxOrderByAggregateInput = {
@@ -477,6 +622,13 @@ export type ProductMaxOrderByAggregateInput = {
   priceInCents?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   fileKey?: Prisma.SortOrder
+  coverImageKey?: Prisma.SortOrder
+  fileName?: Prisma.SortOrder
+  fileSize?: Prisma.SortOrder
+  fileContentType?: Prisma.SortOrder
+  fileUploadedAt?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
+  publishedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -491,6 +643,13 @@ export type ProductMinOrderByAggregateInput = {
   priceInCents?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   fileKey?: Prisma.SortOrder
+  coverImageKey?: Prisma.SortOrder
+  fileName?: Prisma.SortOrder
+  fileSize?: Prisma.SortOrder
+  fileContentType?: Prisma.SortOrder
+  fileUploadedAt?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
+  publishedAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -498,6 +657,7 @@ export type ProductMinOrderByAggregateInput = {
 
 export type ProductSumOrderByAggregateInput = {
   priceInCents?: Prisma.SortOrder
+  fileSize?: Prisma.SortOrder
 }
 
 export type ProductNullableScalarRelationFilter = {
@@ -555,6 +715,14 @@ export type IntFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type NullableBigIntFieldUpdateOperationsInput = {
+  set?: bigint | number | null
+  increment?: bigint | number
+  decrement?: bigint | number
+  multiply?: bigint | number
+  divide?: bigint | number
+}
+
 export type EnumProductStatusFieldUpdateOperationsInput = {
   set?: $Enums.ProductStatus
 }
@@ -583,6 +751,13 @@ export type ProductCreateWithoutSellerInput = {
   priceInCents: number
   currency?: string
   fileKey?: string | null
+  coverImageKey?: string | null
+  fileName?: string | null
+  fileSize?: bigint | number | null
+  fileContentType?: string | null
+  fileUploadedAt?: Date | string | null
+  rejectionReason?: string | null
+  publishedAt?: Date | string | null
   status?: $Enums.ProductStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -597,6 +772,13 @@ export type ProductUncheckedCreateWithoutSellerInput = {
   priceInCents: number
   currency?: string
   fileKey?: string | null
+  coverImageKey?: string | null
+  fileName?: string | null
+  fileSize?: bigint | number | null
+  fileContentType?: string | null
+  fileUploadedAt?: Date | string | null
+  rejectionReason?: string | null
+  publishedAt?: Date | string | null
   status?: $Enums.ProductStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -641,6 +823,13 @@ export type ProductScalarWhereInput = {
   priceInCents?: Prisma.IntFilter<"Product"> | number
   currency?: Prisma.StringFilter<"Product"> | string
   fileKey?: Prisma.StringNullableFilter<"Product"> | string | null
+  coverImageKey?: Prisma.StringNullableFilter<"Product"> | string | null
+  fileName?: Prisma.StringNullableFilter<"Product"> | string | null
+  fileSize?: Prisma.BigIntNullableFilter<"Product"> | bigint | number | null
+  fileContentType?: Prisma.StringNullableFilter<"Product"> | string | null
+  fileUploadedAt?: Prisma.DateTimeNullableFilter<"Product"> | Date | string | null
+  rejectionReason?: Prisma.StringNullableFilter<"Product"> | string | null
+  publishedAt?: Prisma.DateTimeNullableFilter<"Product"> | Date | string | null
   status?: Prisma.EnumProductStatusFilter<"Product"> | $Enums.ProductStatus
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Product"> | Date | string
@@ -654,6 +843,13 @@ export type ProductCreateWithoutOrdersInput = {
   priceInCents: number
   currency?: string
   fileKey?: string | null
+  coverImageKey?: string | null
+  fileName?: string | null
+  fileSize?: bigint | number | null
+  fileContentType?: string | null
+  fileUploadedAt?: Date | string | null
+  rejectionReason?: string | null
+  publishedAt?: Date | string | null
   status?: $Enums.ProductStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -669,6 +865,13 @@ export type ProductUncheckedCreateWithoutOrdersInput = {
   priceInCents: number
   currency?: string
   fileKey?: string | null
+  coverImageKey?: string | null
+  fileName?: string | null
+  fileSize?: bigint | number | null
+  fileContentType?: string | null
+  fileUploadedAt?: Date | string | null
+  rejectionReason?: string | null
+  publishedAt?: Date | string | null
   status?: $Enums.ProductStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -698,6 +901,13 @@ export type ProductUpdateWithoutOrdersInput = {
   priceInCents?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   fileKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  fileContentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileUploadedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -713,6 +923,13 @@ export type ProductUncheckedUpdateWithoutOrdersInput = {
   priceInCents?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   fileKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  fileContentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileUploadedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -726,6 +943,13 @@ export type ProductCreateManySellerInput = {
   priceInCents: number
   currency?: string
   fileKey?: string | null
+  coverImageKey?: string | null
+  fileName?: string | null
+  fileSize?: bigint | number | null
+  fileContentType?: string | null
+  fileUploadedAt?: Date | string | null
+  rejectionReason?: string | null
+  publishedAt?: Date | string | null
   status?: $Enums.ProductStatus
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -739,6 +963,13 @@ export type ProductUpdateWithoutSellerInput = {
   priceInCents?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   fileKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  fileContentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileUploadedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -753,6 +984,13 @@ export type ProductUncheckedUpdateWithoutSellerInput = {
   priceInCents?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   fileKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  fileContentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileUploadedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -767,6 +1005,13 @@ export type ProductUncheckedUpdateManyWithoutSellerInput = {
   priceInCents?: Prisma.IntFieldUpdateOperationsInput | number
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   fileKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileSize?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  fileContentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileUploadedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumProductStatusFieldUpdateOperationsInput | $Enums.ProductStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -812,6 +1057,13 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   priceInCents?: boolean
   currency?: boolean
   fileKey?: boolean
+  coverImageKey?: boolean
+  fileName?: boolean
+  fileSize?: boolean
+  fileContentType?: boolean
+  fileUploadedAt?: boolean
+  rejectionReason?: boolean
+  publishedAt?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -829,6 +1081,13 @@ export type ProductSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   priceInCents?: boolean
   currency?: boolean
   fileKey?: boolean
+  coverImageKey?: boolean
+  fileName?: boolean
+  fileSize?: boolean
+  fileContentType?: boolean
+  fileUploadedAt?: boolean
+  rejectionReason?: boolean
+  publishedAt?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -844,6 +1103,13 @@ export type ProductSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   priceInCents?: boolean
   currency?: boolean
   fileKey?: boolean
+  coverImageKey?: boolean
+  fileName?: boolean
+  fileSize?: boolean
+  fileContentType?: boolean
+  fileUploadedAt?: boolean
+  rejectionReason?: boolean
+  publishedAt?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -859,12 +1125,19 @@ export type ProductSelectScalar = {
   priceInCents?: boolean
   currency?: boolean
   fileKey?: boolean
+  coverImageKey?: boolean
+  fileName?: boolean
+  fileSize?: boolean
+  fileContentType?: boolean
+  fileUploadedAt?: boolean
+  rejectionReason?: boolean
+  publishedAt?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sellerId" | "title" | "slug" | "description" | "priceInCents" | "currency" | "fileKey" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
+export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sellerId" | "title" | "slug" | "description" | "priceInCents" | "currency" | "fileKey" | "coverImageKey" | "fileName" | "fileSize" | "fileContentType" | "fileUploadedAt" | "rejectionReason" | "publishedAt" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
 export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   seller?: boolean | Prisma.SellerDefaultArgs<ExtArgs>
   orders?: boolean | Prisma.Product$ordersArgs<ExtArgs>
@@ -892,6 +1165,13 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     priceInCents: number
     currency: string
     fileKey: string | null
+    coverImageKey: string | null
+    fileName: string | null
+    fileSize: bigint | null
+    fileContentType: string | null
+    fileUploadedAt: Date | null
+    rejectionReason: string | null
+    publishedAt: Date | null
     status: $Enums.ProductStatus
     createdAt: Date
     updatedAt: Date
@@ -1328,6 +1608,13 @@ export interface ProductFieldRefs {
   readonly priceInCents: Prisma.FieldRef<"Product", 'Int'>
   readonly currency: Prisma.FieldRef<"Product", 'String'>
   readonly fileKey: Prisma.FieldRef<"Product", 'String'>
+  readonly coverImageKey: Prisma.FieldRef<"Product", 'String'>
+  readonly fileName: Prisma.FieldRef<"Product", 'String'>
+  readonly fileSize: Prisma.FieldRef<"Product", 'BigInt'>
+  readonly fileContentType: Prisma.FieldRef<"Product", 'String'>
+  readonly fileUploadedAt: Prisma.FieldRef<"Product", 'DateTime'>
+  readonly rejectionReason: Prisma.FieldRef<"Product", 'String'>
+  readonly publishedAt: Prisma.FieldRef<"Product", 'DateTime'>
   readonly status: Prisma.FieldRef<"Product", 'ProductStatus'>
   readonly createdAt: Prisma.FieldRef<"Product", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Product", 'DateTime'>

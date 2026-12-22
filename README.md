@@ -23,6 +23,7 @@ Run the API with `npm run start:dev`. It listens on port 3001 by default; Swagge
 | `FRONTEND_URL`                 | `http://localhost:3000`           | The sole allowed CORS origin                                                                                                                                   |
 | `STRIPE_SECRET_KEY`            | unset                             | Optional outside production; use an `sk_test_...` key locally                                                                                                  |
 | `STRIPE_WEBHOOK_SECRET`        | unset                             | Optional outside production; use the `whsec_...` value from Stripe CLI                                                                                         |
+| `STRIPE_CONNECT_WEBHOOK_SECRET`| unset                             | Optional in development; required in production. Signing secret for the separate thin Connect event destination.                                                |
 | `CLERK_SECRET_KEY`             | unset                             | Optional in development; required in production. Clerk backend API secret key. Never expose it to frontend client code.                                        |
 | `CLERK_PUBLISHABLE_KEY`        | unset                             | Optional in development; required in production. Clerk publishable key.                                                                                        |
 | `CLERK_WEBHOOK_SIGNING_SECRET` | unset                             | Optional in development; required in production. `whsec_...` signing secret for `POST /webhooks/clerk`.                                                        |
@@ -161,7 +162,7 @@ Without a token, `GET /users/me` returns `401`. With a valid token it returns `2
 
 ## Stripe
 
-The Stripe SDK is pinned to API version `2026-11-18.endive`. Checkout prices are always read from the backend plan catalog. Orders and processed Stripe events are persisted in PostgreSQL; webhook fulfillment is idempotent and race-safe.
+The Stripe SDK default API version for checkout and payment webhooks is `2026-11-18.endive`. Accounts v2 Connect calls override this per request to `2026-12-16.endive`. Checkout prices are always read from the backend plan catalog. Orders and processed Stripe events are persisted in PostgreSQL; webhook fulfillment is idempotent and race-safe.
 
 ### Endpoints
 
@@ -225,4 +226,53 @@ Run all tests with `npm test` and `npm run test:e2e`.
 
 ## Suggested next steps
 
-Connect a real email/download-delivery provider, add authentication, implement marketplace seller/product flows on top of the existing schema, configure live Stripe keys and a production webhook endpoint, and add refund/dispute fulfillment operations.
+Connect a real email/download-delivery provider, implement product publishing and marketplace checkout with destination charges, configure live Stripe keys and production webhook destinations, and add refund/dispute fulfillment operations.
+
+## Seller onboarding with Stripe Connect
+
+`POST /sellers` creates the current user's seller profile and promotes a BUYER to SELLER in one database transaction. ADMIN keeps ADMIN and can also create a seller profile. The backend then creates an Accounts v2 connected account on the first onboarding-link request and returns a single-use Stripe-hosted Account Link. Identity and payout details are entered on Stripe; the app stores only the connected account ID, status booleans, a short disabled-reason code, a due-requirements flag, and the last sync time.
+
+The integration uses the installed Stripe Node SDK **23.2.0**. Checkout and payment-webhook calls retain the default API version **`2026-11-18.endive`**; Accounts v2 Connect calls use the newer per-request API version **`2026-12-16.endive`**. Accounts use the **Express** dashboard. The marketplace requests both merchant `card_payments` and recipient `stripe_balance.stripe_transfers` capabilities because the required seller status exposes both “can accept payments” and “can receive payouts.” The platform is configured as the fees and losses collector. Current checkout remains platform-only; destination charges are a later task. The Connect event destination is thin and has its own signing secret.
+
+### Routes
+
+- `POST /sellers` with `{ "displayName": "My Studio" }` creates or returns the seller profile.
+- `GET /sellers/me` returns the current seller's onboarding status and capabilities; BUYERs receive `403` until they become sellers.
+- `POST /sellers/me/onboarding-link` accepts `{ "country": "US" }` (two-letter seller country) and creates/returns a Stripe-hosted onboarding URL. Stripe account creation includes `identity.country`, uses a seller-derived idempotency key, and saves the account ID behind the database unique constraint.
+- `POST /sellers/me/sync` fetches the latest Account v2 state from Stripe and is limited to 10 requests per minute.
+- `POST /sellers/me/dashboard-link` returns an Account Link for the Express dashboard.
+- `POST /stripe/webhook/connect` receives thin Connect events. Existing `/stripe/webhook` continues to process payment snapshots and also syncs `account.updated` snapshots for Accounts v2.
+
+`COMPLETE` requires active merchant `card_payments`, active recipient `stripe_balance.stripe_transfers`, and no currently due requirements. Pending, restricted, closed, malformed, and past-due states are handled by the status derivation function. The browser never supplies an onboarding status.
+
+### Stripe Dashboard and local setup
+
+1. Enable Connect for the platform in Stripe Workbench and confirm the platform can create connected Accounts v2.
+2. Create a second event destination for this endpoint, choose **Thin** payloads, and subscribe to `v2.core.account.updated`, `v2.core.account[requirements].updated`, `v2.core.account[configuration.merchant].capability_status_updated`, `v2.core.account[configuration.recipient].capability_status_updated`, and `v2.core.account.closed`.
+3. Copy that destination's `whsec_...` secret into backend `.env` as `STRIPE_CONNECT_WEBHOOK_SECRET`, then restart Nest.
+4. With Stripe CLI **1.56.1** (thin forwarding is supported by CLI 1.51.0+), log in and forward the thin events:
+
+```powershell
+stripe login
+stripe listen --forward-thin-to localhost:3001/stripe/webhook/connect --thin-events "v2.core.account.updated,v2.core.account[requirements].updated,v2.core.account[configuration.merchant].capability_status_updated,v2.core.account[configuration.recipient].capability_status_updated,v2.core.account.closed"
+```
+
+Use the `whsec_...` printed by this listener for local testing. The CLI listener secret is separate from the secret for the existing snapshot payment webhook.
+
+5. Sign in to the frontend with a test Clerk user and open `/dashboard/seller`. Submit a display name if needed, enter the seller's two-letter ISO country code (for example `US`), and start onboarding. Finish Stripe's hosted test flow. The app syncs once on return and polls up to four times at two-second intervals.
+6. Use Stripe's Connect test-data instructions for any verification and payout details requested by the hosted flow. Then inspect `GET /sellers/me` or the seller dashboard for `COMPLETE` and both capability checks.
+
+The onboarding lifecycle is `NOT_STARTED` → `PENDING` → `COMPLETE`; Stripe can move an account to `RESTRICTED` later if requirements become past due or a capability is restricted. The webhook re-fetches the latest account before updating the database and uses the existing `ProcessedEvent` table for retry-safe idempotency.
+# Product uploads and review
+
+Local development includes SeaweedFS in Docker Compose (S3 endpoint on `http://localhost:8333`, persistent data volume, and localhost frontend CORS). Start it with `docker compose up -d seaweedfs`; the configured development bucket and credentials are in `.env.example`. SeaweedFS official quick start documents the one-node S3 endpoint and container use: https://github.com/seaweedfs/seaweedfs#docker.
+
+For deployment, configure a private S3 bucket such as AWS S3. This adapter uses an S3 presigned **POST** with a content-length range policy. Cloudflare R2 supports S3-compatible presigned URLs for PUT/GET, but its current S3 API does not support presigned HTML form POST uploads, so the R2 endpoint shown in `.env.example` is not compatible with this upload flow until a separate presigned-PUT adapter is implemented. In R2, use `https://<account-id>.r2.cloudflarestorage.com`, region `auto`, and an access key scoped to the bucket. In AWS omit `S3_ENDPOINT` and use the bucket region. SeaweedFS is the local development target and also implements this S3 POST flow. Set `S3_BUCKET`, `S3_ACCESS_KEY_ID`, and `S3_SECRET_ACCESS_KEY`; optionally set `S3_PUBLIC_ASSETS_BASE_URL` for public cover images. `MAX_PRODUCT_FILE_MB` defaults to 100 and `MAX_COVER_IMAGE_MB` to 2. Storage settings are optional in development; upload routes return 503 if they are absent and product APIs remain available. Production requires credentials.
+
+Bucket CORS must allow the exact `FRONTEND_URL` origin, `POST` method, and request headers used by the presigned form (at least `content-type`, plus any browser-requested headers reported by preflight). SeaweedFS local service is configured with `http://localhost:3000` as an allowed origin. Keep the bucket private and do not enable public access for product files.
+
+Product status flow: `DRAFT → PENDING_REVIEW → PUBLISHED`; admins can move pending items to `REJECTED`, sellers can resubmit rejected items, and sellers can withdraw pending or published items to draft. Deleting products with orders archives them.
+
+Upload flow: request `POST /products/:id/upload-url`, POST the file directly to the returned storage URL with every returned form field, then call `POST /products/:id/upload-complete`. The API verifies ownership, object size/type and file magic bytes before recording metadata. Product files stay private; download URLs are intentionally not part of this module. Ownership failures return 404. Presigned uploads expire after five minutes and enforce content type and size. Slugs currently use a simple title slug plus random suffix; title search uses case-insensitive contains. Full-text search can be added later.
+
+The S3 adapter uses `@aws-sdk/client-s3`, `@aws-sdk/s3-presigned-post`, and `@aws-sdk/s3-request-presigner` **3.1195.0**. Products use a Prisma-backed `ProductsRepository`; service and controller tests cover ownership, transition checks, upload validation, storage-key hiding, role gates, and public-catalog access. Run `npm test` and `npm run test:e2e` for these checks.

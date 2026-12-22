@@ -10,6 +10,7 @@ describe('environment validation', () => {
       FRONTEND_URL: 'https://launchkit.example',
       STRIPE_SECRET_KEY: 'sk_test_example',
       STRIPE_WEBHOOK_SECRET: 'whsec_example',
+      STRIPE_CONNECT_WEBHOOK_SECRET: 'whsec_connect_example',
       LOG_LEVEL: 'debug',
       DATABASE_URL: databaseUrl,
       DATABASE_URL_TEST: `${databaseUrl}_test`,
@@ -22,6 +23,7 @@ describe('environment validation', () => {
       FRONTEND_URL: 'https://launchkit.example',
       STRIPE_SECRET_KEY: 'sk_test_example',
       STRIPE_WEBHOOK_SECRET: 'whsec_example',
+      STRIPE_CONNECT_WEBHOOK_SECRET: 'whsec_connect_example',
       LOG_LEVEL: 'debug',
       DATABASE_URL: databaseUrl,
       DATABASE_URL_TEST: `${databaseUrl}_test`,
@@ -41,6 +43,7 @@ describe('environment validation', () => {
     });
     expect(environment.STRIPE_SECRET_KEY).toBeUndefined();
     expect(environment.STRIPE_WEBHOOK_SECRET).toBeUndefined();
+    expect(environment.STRIPE_CONNECT_WEBHOOK_SECRET).toBeUndefined();
     expect(environment.CLERK_SECRET_KEY).toBeUndefined();
     expect(environment.CLERK_WEBHOOK_SIGNING_SECRET).toBeUndefined();
   });
@@ -124,6 +127,9 @@ describe('environment validation', () => {
     );
     expect(message).toContain(
       'STRIPE_WEBHOOK_SECRET: is required when NODE_ENV=production',
+    );
+    expect(message).toContain(
+      'STRIPE_CONNECT_WEBHOOK_SECRET: is required when NODE_ENV=production',
     );
     expect(message).toContain(
       'CLERK_SECRET_KEY: is required when NODE_ENV=production',
