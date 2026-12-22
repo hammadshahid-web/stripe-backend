@@ -32,7 +32,8 @@ export const ProductStatus = {
   DRAFT: 'DRAFT',
   PENDING_REVIEW: 'PENDING_REVIEW',
   PUBLISHED: 'PUBLISHED',
-  REJECTED: 'REJECTED'
+  REJECTED: 'REJECTED',
+  ARCHIVED: 'ARCHIVED'
 } as const
 
 export type ProductStatus = (typeof ProductStatus)[keyof typeof ProductStatus]

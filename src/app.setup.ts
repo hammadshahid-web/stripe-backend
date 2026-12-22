@@ -17,7 +17,7 @@ export function configureApp(
         null,
         origin === configuration.cors.frontendUrl ? origin : false,
       ),
-    methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: [
       'Content-Type',
       'Authorization',

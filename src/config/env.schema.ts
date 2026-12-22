@@ -29,6 +29,12 @@ export const envSchema = z
       .min(1)
       .startsWith('whsec_')
       .optional(),
+    STRIPE_CONNECT_WEBHOOK_SECRET: z
+      .string()
+      .trim()
+      .min(1)
+      .startsWith('whsec_')
+      .optional(),
     CLERK_SECRET_KEY: z.string().trim().min(1).optional(),
     CLERK_PUBLISHABLE_KEY: z.string().trim().min(1).optional(),
     CLERK_WEBHOOK_SIGNING_SECRET: z
@@ -46,6 +52,14 @@ export const envSchema = z
     DATABASE_URL: postgresUrlSchema.optional(),
     DATABASE_URL_TEST: postgresUrlSchema.optional(),
     DIRECT_URL: postgresUrlSchema.optional(),
+    S3_ENDPOINT: z.string().url().optional(),
+    S3_REGION: z.string().trim().min(1).optional(),
+    S3_BUCKET: z.string().trim().min(1).optional(),
+    S3_ACCESS_KEY_ID: z.string().trim().min(1).optional(),
+    S3_SECRET_ACCESS_KEY: z.string().trim().min(1).optional(),
+    S3_PUBLIC_ASSETS_BASE_URL: z.string().url().optional(),
+    MAX_PRODUCT_FILE_MB: z.coerce.number().int().positive().default(100),
+    MAX_COVER_IMAGE_MB: z.coerce.number().int().positive().default(2),
   })
   .superRefine((environment, context) => {
     if (environment.NODE_ENV !== 'test' && !environment.DATABASE_URL) {
@@ -72,6 +86,13 @@ export const envSchema = z
         message: 'is required when NODE_ENV=production',
       });
     }
+    if (!environment.STRIPE_CONNECT_WEBHOOK_SECRET) {
+      context.addIssue({
+        code: 'custom',
+        path: ['STRIPE_CONNECT_WEBHOOK_SECRET'],
+        message: 'is required when NODE_ENV=production',
+      });
+    }
     if (!environment.CLERK_SECRET_KEY) {
       context.addIssue({
         code: 'custom',
@@ -92,6 +113,19 @@ export const envSchema = z
         path: ['CLERK_WEBHOOK_SIGNING_SECRET'],
         message: 'is required when NODE_ENV=production',
       });
+    }
+    for (const key of [
+      'S3_REGION',
+      'S3_BUCKET',
+      'S3_ACCESS_KEY_ID',
+      'S3_SECRET_ACCESS_KEY',
+    ] as const) {
+      if (!environment[key])
+        context.addIssue({
+          code: 'custom',
+          path: [key],
+          message: 'is required in production',
+        });
     }
   });
 

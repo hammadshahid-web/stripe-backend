@@ -1,14 +1,15 @@
 import { Module } from '@nestjs/common';
 import { OrdersModule } from '../orders/orders.module.js';
+import { SellersModule } from '../sellers/sellers.module.js';
 import { StripeController } from './stripe.controller.js';
 import { StripeService } from './stripe.service.js';
-import { stripeClientProvider } from './stripe.provider.js';
+import { StripeCoreModule } from './stripe-core.module.js';
 import { WebhookController } from './webhook/webhook.controller.js';
 import { WebhookHandlers } from './webhook/webhook-handlers.js';
 
 @Module({
-  imports: [OrdersModule],
+  imports: [OrdersModule, SellersModule, StripeCoreModule],
   controllers: [StripeController, WebhookController],
-  providers: [stripeClientProvider, StripeService, WebhookHandlers],
+  providers: [StripeService, WebhookHandlers],
 })
 export class StripeModule {}

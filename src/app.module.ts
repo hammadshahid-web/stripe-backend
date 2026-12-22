@@ -16,6 +16,9 @@ import { StripeModule } from './modules/stripe/stripe.module.js';
 import { PrismaModule } from './database/prisma.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { UsersModule } from './modules/users/users.module.js';
+import { SellersModule } from './modules/sellers/sellers.module.js';
+import { ProductsModule } from './modules/products/products.module.js';
+import { StorageModule } from './modules/storage/storage.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -122,6 +125,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     HealthModule,
     StripeModule,
     UsersModule,
+    SellersModule,
+    StorageModule,
+    ProductsModule,
     AuthModule,
   ],
   controllers: [AppController],

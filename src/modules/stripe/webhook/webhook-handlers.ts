@@ -4,6 +4,7 @@ import type Stripe from 'stripe';
 import { ORDERS_REPOSITORY } from '../../orders/orders.constants.js';
 import type { OrdersRepository } from '../../orders/orders.repository.js';
 import { OrdersService } from '../../orders/orders.service.js';
+import { SellersService } from '../../sellers/sellers.service.js';
 
 @Injectable()
 export class WebhookHandlers {
@@ -11,6 +12,7 @@ export class WebhookHandlers {
     @Inject(ORDERS_REPOSITORY)
     private readonly repository: OrdersRepository,
     private readonly orders: OrdersService,
+    private readonly sellers: SellersService,
     private readonly logger: PinoLogger,
   ) {}
 
@@ -52,6 +54,9 @@ export class WebhookHandlers {
             event.type,
           );
           break;
+        case 'account.updated':
+          await this.handleConnectedAccountUpdated(event.data.object, event.id);
+          break;
         default:
           await this.recordUnknownEvent(event.id, event.type);
       }
@@ -66,6 +71,14 @@ export class WebhookHandlers {
       }
       throw error;
     }
+  }
+
+  private async handleConnectedAccountUpdated(
+    account: Stripe.Account,
+    eventId: string,
+  ): Promise<void> {
+    await this.repository.recordEventOnce(eventId, 'account.updated');
+    await this.sellers.syncByStripeAccountId(account.id);
   }
 
   private async handleCheckoutSessionCompleted(

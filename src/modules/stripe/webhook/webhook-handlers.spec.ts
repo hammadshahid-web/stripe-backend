@@ -48,7 +48,12 @@ describe('WebhookHandlers', () => {
     repository = new InMemoryOrdersRepository();
     delivery = { sendDownloadEmail: vi.fn().mockResolvedValue(undefined) };
     orders = new OrdersService(repository, delivery as DeliveryService, logger);
-    handlers = new WebhookHandlers(repository, orders, logger);
+    handlers = new WebhookHandlers(
+      repository,
+      orders,
+      { syncByStripeAccountId: vi.fn().mockResolvedValue(true) } as never,
+      logger,
+    );
   });
 
   it('fulfills a paid checkout.session.completed only once per event and session', async () => {

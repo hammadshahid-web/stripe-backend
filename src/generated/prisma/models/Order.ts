@@ -703,10 +703,6 @@ export type EnumOrderStatusFieldUpdateOperationsInput = {
   set?: $Enums.OrderStatus
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type OrderCreateNestedOneWithoutDownloadsInput = {
   create?: Prisma.XOR<Prisma.OrderCreateWithoutDownloadsInput, Prisma.OrderUncheckedCreateWithoutDownloadsInput>
   connectOrCreate?: Prisma.OrderCreateOrConnectWithoutDownloadsInput
