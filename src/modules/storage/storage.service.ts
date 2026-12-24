@@ -10,6 +10,7 @@ import {
   DeleteObjectCommand,
 } from '@aws-sdk/client-s3';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { AppConfigService } from '../../config/configuration.js';
 
 export interface StorageService {
@@ -26,6 +27,11 @@ export interface StorageService {
   firstBytes(key: string, length: number): Promise<Uint8Array>;
   delete(key: string): Promise<void>;
   publicUrl(key: string): string | null;
+  presignDownload(
+    key: string,
+    fileName: string,
+    ttlSeconds: number,
+  ): Promise<string>;
 }
 export const STORAGE_SERVICE = Symbol('STORAGE_SERVICE');
 
@@ -107,5 +113,26 @@ export class S3StorageService implements StorageService {
     return this.publicBase
       ? `${this.publicBase}/${key.split('/').map(encodeURIComponent).join('/')}`
       : null;
+  }
+  async presignDownload(
+    key: string,
+    fileName: string,
+    ttlSeconds: number,
+  ): Promise<string> {
+    const { client, bucket } = this.requireStorage();
+    const safeName =
+      fileName
+        .replace(/[\\/\r\n";]/g, '_')
+        .replace(/[^\x20-\x7E]/g, '_')
+        .slice(0, 180) || 'download';
+    return getSignedUrl(
+      client,
+      new GetObjectCommand({
+        Bucket: bucket,
+        Key: key,
+        ResponseContentDisposition: `attachment; filename="${safeName}"`,
+      }),
+      { expiresIn: ttlSeconds },
+    );
   }
 }

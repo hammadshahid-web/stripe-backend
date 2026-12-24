@@ -19,6 +19,7 @@ import { UsersModule } from './modules/users/users.module.js';
 import { SellersModule } from './modules/sellers/sellers.module.js';
 import { ProductsModule } from './modules/products/products.module.js';
 import { StorageModule } from './modules/storage/storage.module.js';
+import { DownloadsModule } from './modules/downloads/downloads.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -128,6 +129,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     SellersModule,
     StorageModule,
     ProductsModule,
+    DownloadsModule,
     AuthModule,
   ],
   controllers: [AppController],

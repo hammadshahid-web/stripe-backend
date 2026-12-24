@@ -39,7 +39,7 @@ export type DownloadSumAggregateOutputType = {
 export type DownloadMinAggregateOutputType = {
   id: string | null
   orderId: string | null
-  token: string | null
+  tokenHash: string | null
   expiresAt: Date | null
   downloadCount: number | null
   maxDownloads: number | null
@@ -50,7 +50,7 @@ export type DownloadMinAggregateOutputType = {
 export type DownloadMaxAggregateOutputType = {
   id: string | null
   orderId: string | null
-  token: string | null
+  tokenHash: string | null
   expiresAt: Date | null
   downloadCount: number | null
   maxDownloads: number | null
@@ -61,7 +61,7 @@ export type DownloadMaxAggregateOutputType = {
 export type DownloadCountAggregateOutputType = {
   id: number
   orderId: number
-  token: number
+  tokenHash: number
   expiresAt: number
   downloadCount: number
   maxDownloads: number
@@ -84,7 +84,7 @@ export type DownloadSumAggregateInputType = {
 export type DownloadMinAggregateInputType = {
   id?: true
   orderId?: true
-  token?: true
+  tokenHash?: true
   expiresAt?: true
   downloadCount?: true
   maxDownloads?: true
@@ -95,7 +95,7 @@ export type DownloadMinAggregateInputType = {
 export type DownloadMaxAggregateInputType = {
   id?: true
   orderId?: true
-  token?: true
+  tokenHash?: true
   expiresAt?: true
   downloadCount?: true
   maxDownloads?: true
@@ -106,7 +106,7 @@ export type DownloadMaxAggregateInputType = {
 export type DownloadCountAggregateInputType = {
   id?: true
   orderId?: true
-  token?: true
+  tokenHash?: true
   expiresAt?: true
   downloadCount?: true
   maxDownloads?: true
@@ -204,7 +204,7 @@ export type DownloadGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 export type DownloadGroupByOutputType = {
   id: string
   orderId: string
-  token: string
+  tokenHash: string
   expiresAt: Date
   downloadCount: number
   maxDownloads: number
@@ -238,7 +238,7 @@ export type DownloadWhereInput = {
   NOT?: Prisma.DownloadWhereInput | Prisma.DownloadWhereInput[]
   id?: Prisma.StringFilter<"Download"> | string
   orderId?: Prisma.StringFilter<"Download"> | string
-  token?: Prisma.StringFilter<"Download"> | string
+  tokenHash?: Prisma.StringFilter<"Download"> | string
   expiresAt?: Prisma.DateTimeFilter<"Download"> | Date | string
   downloadCount?: Prisma.IntFilter<"Download"> | number
   maxDownloads?: Prisma.IntFilter<"Download"> | number
@@ -250,7 +250,7 @@ export type DownloadWhereInput = {
 export type DownloadOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
-  token?: Prisma.SortOrder
+  tokenHash?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   downloadCount?: Prisma.SortOrder
   maxDownloads?: Prisma.SortOrder
@@ -261,23 +261,23 @@ export type DownloadOrderByWithRelationInput = {
 
 export type DownloadWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  token?: string
+  orderId?: string
+  tokenHash?: string
   AND?: Prisma.DownloadWhereInput | Prisma.DownloadWhereInput[]
   OR?: Prisma.DownloadWhereInput[]
   NOT?: Prisma.DownloadWhereInput | Prisma.DownloadWhereInput[]
-  orderId?: Prisma.StringFilter<"Download"> | string
   expiresAt?: Prisma.DateTimeFilter<"Download"> | Date | string
   downloadCount?: Prisma.IntFilter<"Download"> | number
   maxDownloads?: Prisma.IntFilter<"Download"> | number
   createdAt?: Prisma.DateTimeFilter<"Download"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Download"> | Date | string
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
-}, "id" | "token">
+}, "id" | "orderId" | "tokenHash">
 
 export type DownloadOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
-  token?: Prisma.SortOrder
+  tokenHash?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   downloadCount?: Prisma.SortOrder
   maxDownloads?: Prisma.SortOrder
@@ -296,7 +296,7 @@ export type DownloadScalarWhereWithAggregatesInput = {
   NOT?: Prisma.DownloadScalarWhereWithAggregatesInput | Prisma.DownloadScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Download"> | string
   orderId?: Prisma.StringWithAggregatesFilter<"Download"> | string
-  token?: Prisma.StringWithAggregatesFilter<"Download"> | string
+  tokenHash?: Prisma.StringWithAggregatesFilter<"Download"> | string
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"Download"> | Date | string
   downloadCount?: Prisma.IntWithAggregatesFilter<"Download"> | number
   maxDownloads?: Prisma.IntWithAggregatesFilter<"Download"> | number
@@ -306,7 +306,7 @@ export type DownloadScalarWhereWithAggregatesInput = {
 
 export type DownloadCreateInput = {
   id?: string
-  token: string
+  tokenHash: string
   expiresAt: Date | string
   downloadCount?: number
   maxDownloads: number
@@ -318,7 +318,7 @@ export type DownloadCreateInput = {
 export type DownloadUncheckedCreateInput = {
   id?: string
   orderId: string
-  token: string
+  tokenHash: string
   expiresAt: Date | string
   downloadCount?: number
   maxDownloads: number
@@ -328,7 +328,7 @@ export type DownloadUncheckedCreateInput = {
 
 export type DownloadUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  token?: Prisma.StringFieldUpdateOperationsInput | string
+  tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   downloadCount?: Prisma.IntFieldUpdateOperationsInput | number
   maxDownloads?: Prisma.IntFieldUpdateOperationsInput | number
@@ -340,7 +340,7 @@ export type DownloadUpdateInput = {
 export type DownloadUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
-  token?: Prisma.StringFieldUpdateOperationsInput | string
+  tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   downloadCount?: Prisma.IntFieldUpdateOperationsInput | number
   maxDownloads?: Prisma.IntFieldUpdateOperationsInput | number
@@ -351,7 +351,7 @@ export type DownloadUncheckedUpdateInput = {
 export type DownloadCreateManyInput = {
   id?: string
   orderId: string
-  token: string
+  tokenHash: string
   expiresAt: Date | string
   downloadCount?: number
   maxDownloads: number
@@ -361,7 +361,7 @@ export type DownloadCreateManyInput = {
 
 export type DownloadUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  token?: Prisma.StringFieldUpdateOperationsInput | string
+  tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   downloadCount?: Prisma.IntFieldUpdateOperationsInput | number
   maxDownloads?: Prisma.IntFieldUpdateOperationsInput | number
@@ -372,7 +372,7 @@ export type DownloadUpdateManyMutationInput = {
 export type DownloadUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   orderId?: Prisma.StringFieldUpdateOperationsInput | string
-  token?: Prisma.StringFieldUpdateOperationsInput | string
+  tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   downloadCount?: Prisma.IntFieldUpdateOperationsInput | number
   maxDownloads?: Prisma.IntFieldUpdateOperationsInput | number
@@ -393,7 +393,7 @@ export type DownloadOrderByRelationAggregateInput = {
 export type DownloadCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
-  token?: Prisma.SortOrder
+  tokenHash?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   downloadCount?: Prisma.SortOrder
   maxDownloads?: Prisma.SortOrder
@@ -409,7 +409,7 @@ export type DownloadAvgOrderByAggregateInput = {
 export type DownloadMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
-  token?: Prisma.SortOrder
+  tokenHash?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   downloadCount?: Prisma.SortOrder
   maxDownloads?: Prisma.SortOrder
@@ -420,7 +420,7 @@ export type DownloadMaxOrderByAggregateInput = {
 export type DownloadMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
-  token?: Prisma.SortOrder
+  tokenHash?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   downloadCount?: Prisma.SortOrder
   maxDownloads?: Prisma.SortOrder
@@ -477,7 +477,7 @@ export type DownloadUncheckedUpdateManyWithoutOrderNestedInput = {
 
 export type DownloadCreateWithoutOrderInput = {
   id?: string
-  token: string
+  tokenHash: string
   expiresAt: Date | string
   downloadCount?: number
   maxDownloads: number
@@ -487,7 +487,7 @@ export type DownloadCreateWithoutOrderInput = {
 
 export type DownloadUncheckedCreateWithoutOrderInput = {
   id?: string
-  token: string
+  tokenHash: string
   expiresAt: Date | string
   downloadCount?: number
   maxDownloads: number
@@ -527,7 +527,7 @@ export type DownloadScalarWhereInput = {
   NOT?: Prisma.DownloadScalarWhereInput | Prisma.DownloadScalarWhereInput[]
   id?: Prisma.StringFilter<"Download"> | string
   orderId?: Prisma.StringFilter<"Download"> | string
-  token?: Prisma.StringFilter<"Download"> | string
+  tokenHash?: Prisma.StringFilter<"Download"> | string
   expiresAt?: Prisma.DateTimeFilter<"Download"> | Date | string
   downloadCount?: Prisma.IntFilter<"Download"> | number
   maxDownloads?: Prisma.IntFilter<"Download"> | number
@@ -537,7 +537,7 @@ export type DownloadScalarWhereInput = {
 
 export type DownloadCreateManyOrderInput = {
   id?: string
-  token: string
+  tokenHash: string
   expiresAt: Date | string
   downloadCount?: number
   maxDownloads: number
@@ -547,7 +547,7 @@ export type DownloadCreateManyOrderInput = {
 
 export type DownloadUpdateWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  token?: Prisma.StringFieldUpdateOperationsInput | string
+  tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   downloadCount?: Prisma.IntFieldUpdateOperationsInput | number
   maxDownloads?: Prisma.IntFieldUpdateOperationsInput | number
@@ -557,7 +557,7 @@ export type DownloadUpdateWithoutOrderInput = {
 
 export type DownloadUncheckedUpdateWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  token?: Prisma.StringFieldUpdateOperationsInput | string
+  tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   downloadCount?: Prisma.IntFieldUpdateOperationsInput | number
   maxDownloads?: Prisma.IntFieldUpdateOperationsInput | number
@@ -567,7 +567,7 @@ export type DownloadUncheckedUpdateWithoutOrderInput = {
 
 export type DownloadUncheckedUpdateManyWithoutOrderInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  token?: Prisma.StringFieldUpdateOperationsInput | string
+  tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   downloadCount?: Prisma.IntFieldUpdateOperationsInput | number
   maxDownloads?: Prisma.IntFieldUpdateOperationsInput | number
@@ -580,7 +580,7 @@ export type DownloadUncheckedUpdateManyWithoutOrderInput = {
 export type DownloadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   orderId?: boolean
-  token?: boolean
+  tokenHash?: boolean
   expiresAt?: boolean
   downloadCount?: boolean
   maxDownloads?: boolean
@@ -592,7 +592,7 @@ export type DownloadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
 export type DownloadSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   orderId?: boolean
-  token?: boolean
+  tokenHash?: boolean
   expiresAt?: boolean
   downloadCount?: boolean
   maxDownloads?: boolean
@@ -604,7 +604,7 @@ export type DownloadSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
 export type DownloadSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   orderId?: boolean
-  token?: boolean
+  tokenHash?: boolean
   expiresAt?: boolean
   downloadCount?: boolean
   maxDownloads?: boolean
@@ -616,7 +616,7 @@ export type DownloadSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 export type DownloadSelectScalar = {
   id?: boolean
   orderId?: boolean
-  token?: boolean
+  tokenHash?: boolean
   expiresAt?: boolean
   downloadCount?: boolean
   maxDownloads?: boolean
@@ -624,7 +624,7 @@ export type DownloadSelectScalar = {
   updatedAt?: boolean
 }
 
-export type DownloadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "token" | "expiresAt" | "downloadCount" | "maxDownloads" | "createdAt" | "updatedAt", ExtArgs["result"]["download"]>
+export type DownloadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "tokenHash" | "expiresAt" | "downloadCount" | "maxDownloads" | "createdAt" | "updatedAt", ExtArgs["result"]["download"]>
 export type DownloadInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
 }
@@ -643,7 +643,7 @@ export type $DownloadPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     orderId: string
-    token: string
+    tokenHash: string
     expiresAt: Date
     downloadCount: number
     maxDownloads: number
@@ -1075,7 +1075,7 @@ export interface Prisma__DownloadClient<T, Null = never, ExtArgs extends runtime
 export interface DownloadFieldRefs {
   readonly id: Prisma.FieldRef<"Download", 'String'>
   readonly orderId: Prisma.FieldRef<"Download", 'String'>
-  readonly token: Prisma.FieldRef<"Download", 'String'>
+  readonly tokenHash: Prisma.FieldRef<"Download", 'String'>
   readonly expiresAt: Prisma.FieldRef<"Download", 'DateTime'>
   readonly downloadCount: Prisma.FieldRef<"Download", 'Int'>
   readonly maxDownloads: Prisma.FieldRef<"Download", 'Int'>

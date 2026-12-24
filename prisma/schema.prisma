@@ -38,20 +38,23 @@ enum OrderStatus {
   PAID
   FAILED
   REFUNDED
+  PARTIALLY_REFUNDED
+  DISPUTED
 
   @@map("order_status")
 }
 
 // Clerk identity linked to our database-backed application profile and role.
 model User {
-  id        String   @id @default(cuid()) @map("id")
-  clerkId   String?  @unique @map("clerk_id")
-  email     String   @unique
-  name      String?
-  role      UserRole @default(BUYER)
-  seller    Seller?
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id          String   @id @default(cuid()) @map("id")
+  clerkId     String?  @unique @map("clerk_id")
+  email       String   @unique
+  name        String?
+  role        UserRole @default(BUYER)
+  seller      Seller?
+  buyerOrders Order[]  @relation("BuyerOrders")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
 
   @@map("users")
 }
@@ -78,26 +81,26 @@ model Seller {
 }
 
 model Product {
-  id           String        @id @default(cuid())
-  sellerId     String        @map("seller_id")
-  seller       Seller        @relation(fields: [sellerId], references: [id], onDelete: Cascade)
-  title        String
-  slug         String        @unique
-  description  String
-  priceInCents Int           @map("price_in_cents")
-  currency     String        @default("usd")
-  fileKey      String?       @map("file_key")
-  coverImageKey String?      @map("cover_image_key")
-  fileName String?           @map("file_name")
-  fileSize BigInt?           @map("file_size")
-  fileContentType String?    @map("file_content_type")
-  fileUploadedAt DateTime?   @map("file_uploaded_at")
-  rejectionReason String?    @map("rejection_reason")
-  publishedAt DateTime?      @map("published_at")
-  status       ProductStatus @default(DRAFT)
-  orders       Order[]
-  createdAt    DateTime      @default(now()) @map("created_at")
-  updatedAt    DateTime      @updatedAt @map("updated_at")
+  id              String        @id @default(cuid())
+  sellerId        String        @map("seller_id")
+  seller          Seller        @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  title           String
+  slug            String        @unique
+  description     String
+  priceInCents    Int           @map("price_in_cents")
+  currency        String        @default("usd")
+  fileKey         String?       @map("file_key")
+  coverImageKey   String?       @map("cover_image_key")
+  fileName        String?       @map("file_name")
+  fileSize        BigInt?       @map("file_size")
+  fileContentType String?       @map("file_content_type")
+  fileUploadedAt  DateTime?     @map("file_uploaded_at")
+  rejectionReason String?       @map("rejection_reason")
+  publishedAt     DateTime?     @map("published_at")
+  status          ProductStatus @default(DRAFT)
+  orders          Order[]
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
 
   @@index([sellerId], name: "products_seller_id_idx")
   @@index([sellerId, status], name: "products_seller_status_idx")
@@ -115,12 +118,25 @@ model Order {
   sellerId          String?     @map("seller_id")
   seller            Seller?     @relation(fields: [sellerId], references: [id], onDelete: SetNull)
   customerEmail     String?     @map("customer_email")
+  buyerUserId       String?     @map("buyer_user_id")
+  buyer             User?       @relation("BuyerOrders", fields: [buyerUserId], references: [id], onDelete: SetNull)
+  productTitle      String?     @map("product_title")
+  priceInCents      Int?        @map("price_in_cents")
   amountTotal       Int         @map("amount_total")
   platformFee       Int?        @map("platform_fee")
   sellerAmount      Int?        @map("seller_amount")
+  transferId        String?     @map("transfer_id")
+  refundedAmount    Int         @default(0) @map("refunded_amount")
+  needsReview       Boolean     @default(false) @map("needs_review")
+  reviewNote        String?     @map("review_note")
+  reviewClearedById String?     @map("review_cleared_by_id")
+  reviewClearedAt   DateTime?   @map("review_cleared_at")
+  disputeStatus     String?     @map("dispute_status")
   currency          String      @default("usd")
   status            OrderStatus
   deliveredAt       DateTime?   @map("delivered_at")
+  deliveryClaimId   String?     @map("delivery_claim_id")
+  deliveryClaimedAt DateTime?   @map("delivery_claimed_at")
   downloads         Download[]
   createdAt         DateTime    @default(now()) @map("created_at")
   updatedAt         DateTime    @updatedAt @map("updated_at")
@@ -128,6 +144,9 @@ model Order {
   @@index([paymentIntentId], name: "orders_payment_intent_id_idx")
   @@index([productId], name: "orders_product_id_idx")
   @@index([sellerId], name: "orders_seller_id_idx")
+  @@index([buyerUserId], name: "orders_buyer_user_id_idx")
+  @@index([sellerId, createdAt], name: "orders_seller_created_at_idx")
+  @@index([customerEmail], name: "orders_customer_email_idx")
   @@index([status], name: "orders_status_idx")
   @@map("orders")
 }
@@ -146,9 +165,9 @@ model ProcessedEvent {
 // Not used yet. Implemented in a later task.
 model Download {
   id            String   @id @default(cuid())
-  orderId       String   @map("order_id")
+  orderId       String   @unique @map("order_id")
   order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  token         String   @unique
+  tokenHash     String   @unique @map("token_hash")
   expiresAt     DateTime @map("expires_at")
   downloadCount Int      @default(0) @map("download_count")
   maxDownloads  Int      @map("max_downloads")

@@ -82,6 +82,7 @@ describe('product ownership and upload checks', () => {
       head: vi.fn<StorageService['head']>(),
       firstBytes: vi.fn<StorageService['firstBytes']>(),
       publicUrl: vi.fn<StorageService['publicUrl']>(),
+      presignDownload: vi.fn<StorageService['presignDownload']>(),
     };
     const repository = new ProductsRepository(
       prisma as unknown as PrismaService,

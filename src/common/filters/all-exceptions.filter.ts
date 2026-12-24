@@ -13,6 +13,7 @@ interface ErrorResponseBody {
   error: string;
   path: string;
   timestamp: string;
+  code?: string;
 }
 
 @Catch()
@@ -26,6 +27,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     let statusCode = 500;
     let message: string | string[] = 'Internal server error';
     let error = 'Internal Server Error';
+    let code: string | undefined;
 
     if (exception instanceof HttpException) {
       statusCode = exception.getStatus();
@@ -42,6 +44,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
           message = body.message as string | string[];
         }
         if (typeof body.error === 'string') error = body.error;
+        if (typeof body.code === 'string') code = body.code;
       }
     }
 
@@ -64,6 +67,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       error,
       path,
       timestamp: new Date().toISOString(),
+      ...(code ? { code } : {}),
     };
 
     response.status(statusCode).json(body);

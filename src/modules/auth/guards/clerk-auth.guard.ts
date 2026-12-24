@@ -12,6 +12,7 @@ import type { Request } from 'express';
 import { AppConfigService } from '../../../config/configuration.js';
 import { UsersService } from '../../users/users.service.js';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js';
+import { IS_OPTIONAL_AUTH_KEY } from '../decorators/optional-auth.decorator.js';
 import type { AuthenticatedUser } from '../auth.types.js';
 
 @Injectable()
@@ -39,10 +40,15 @@ export class ClerkAuthGuard implements CanActivate {
       context.getHandler(),
       context.getClass(),
     ]);
-    if (isPublic || this.isDocsRoute(context)) return true;
+    const isOptional = this.reflector.getAllAndOverride<boolean>(
+      IS_OPTIONAL_AUTH_KEY,
+      [context.getHandler(), context.getClass()],
+    );
+    if ((!isOptional && isPublic) || this.isDocsRoute(context)) return true;
 
     const { secretKey } = this.config.values.clerk;
     if (!secretKey) {
+      if (isOptional) return true;
       if (
         this.config.values.app.nodeEnv !== 'production' &&
         !this.warnedMissingConfig
@@ -61,6 +67,7 @@ export class ClerkAuthGuard implements CanActivate {
       .switchToHttp()
       .getRequest<Request & { user?: AuthenticatedUser }>();
     const token = this.getBearerToken(request);
+    if (isOptional && !token) return true;
     if (!token) {
       throw new UnauthorizedException('Missing bearer token.');
     }
@@ -74,6 +81,7 @@ export class ClerkAuthGuard implements CanActivate {
     } catch {
       // Never log raw Clerk errors, authorization headers, or session tokens.
       this.logger.debug('Rejected Clerk token verification');
+      if (isOptional) return true;
       throw new UnauthorizedException(
         'Invalid or expired authentication token.',
       );
@@ -81,11 +89,19 @@ export class ClerkAuthGuard implements CanActivate {
 
     const clerkId = payload.sub;
     if (!clerkId) {
+      if (isOptional) return true;
       throw new UnauthorizedException('Invalid authentication token.');
     }
 
     // Database/provisioning failures are server errors, not invalid Clerk tokens.
-    request.user = await this.usersService.findOrProvisionByClerkId(clerkId);
+    try {
+      request.user = await this.usersService.findOrProvisionByClerkId(clerkId);
+    } catch (error: unknown) {
+      if (!isOptional) throw error;
+      this.logger.debug(
+        'Optional Clerk user lookup failed; continuing as guest',
+      );
+    }
     return true;
   }
 

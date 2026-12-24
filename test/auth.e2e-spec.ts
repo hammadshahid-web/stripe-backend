@@ -71,6 +71,7 @@ describe('Auth (e2e)', () => {
   };
 
   beforeAll(async () => {
+    process.env.ENABLE_LEGACY_PLAN_CHECKOUT = 'true';
     process.env.CLERK_SECRET_KEY = 'sk_test_123';
     process.env.CLERK_PUBLISHABLE_KEY = 'pk_test_123';
     process.env.CLERK_WEBHOOK_SIGNING_SECRET = 'whsec_clerk_test';

@@ -6,10 +6,15 @@ import { StripeService } from './stripe.service.js';
 import { StripeCoreModule } from './stripe-core.module.js';
 import { WebhookController } from './webhook/webhook.controller.js';
 import { WebhookHandlers } from './webhook/webhook-handlers.js';
+import { MarketplaceCheckoutController } from './marketplace-checkout.controller.js';
 
 @Module({
   imports: [OrdersModule, SellersModule, StripeCoreModule],
-  controllers: [StripeController, WebhookController],
+  controllers: [
+    StripeController,
+    MarketplaceCheckoutController,
+    WebhookController,
+  ],
   providers: [StripeService, WebhookHandlers],
 })
 export class StripeModule {}

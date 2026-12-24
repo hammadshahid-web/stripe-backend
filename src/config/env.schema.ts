@@ -60,8 +60,33 @@ export const envSchema = z
     S3_PUBLIC_ASSETS_BASE_URL: z.string().url().optional(),
     MAX_PRODUCT_FILE_MB: z.coerce.number().int().positive().default(100),
     MAX_COVER_IMAGE_MB: z.coerce.number().int().positive().default(2),
+    PLATFORM_FEE_PERCENT: z.coerce.number().min(0).max(50).default(15),
+    PLATFORM_FEE_MIN_CENTS: z.coerce.number().int().nonnegative().default(50),
+    DOWNLOAD_MAX_COUNT: z.coerce.number().int().positive().default(5),
+    DOWNLOAD_LINK_TTL_HOURS: z.coerce.number().int().positive().default(168),
+    DOWNLOAD_SIGNED_URL_TTL_SECONDS: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(900)
+      .default(60),
+    RESEND_API_KEY: z.string().trim().min(1).startsWith('re_').optional(),
+    EMAIL_FROM: z.string().trim().email().optional(),
+    ENABLE_LEGACY_PLAN_CHECKOUT: z
+      .enum(['true', 'false'])
+      .optional()
+      .transform((value) =>
+        value === undefined ? undefined : value === 'true',
+      ),
   })
   .superRefine((environment, context) => {
+    if (environment.RESEND_API_KEY && !environment.EMAIL_FROM) {
+      context.addIssue({
+        code: 'custom',
+        path: ['EMAIL_FROM'],
+        message: 'is required when RESEND_API_KEY is set',
+      });
+    }
     if (environment.NODE_ENV !== 'test' && !environment.DATABASE_URL) {
       context.addIssue({
         code: 'custom',
@@ -71,6 +96,21 @@ export const envSchema = z
     }
 
     if (environment.NODE_ENV !== 'production') return;
+
+    if (!environment.RESEND_API_KEY) {
+      context.addIssue({
+        code: 'custom',
+        path: ['RESEND_API_KEY'],
+        message: 'is required in production',
+      });
+    }
+    if (!environment.EMAIL_FROM) {
+      context.addIssue({
+        code: 'custom',
+        path: ['EMAIL_FROM'],
+        message: 'is required in production',
+      });
+    }
 
     if (!environment.STRIPE_SECRET_KEY) {
       context.addIssue({
