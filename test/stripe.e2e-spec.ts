@@ -29,6 +29,25 @@ const checkoutSession = {
   customer_details: { email: 'buyer@example.com' },
   customer_email: null,
 } as unknown as Stripe.Response<Stripe.Checkout.Session>;
+const prismaMock = {
+  $queryRaw: vi.fn().mockResolvedValue([1]),
+  product: {
+    findFirst: vi.fn().mockResolvedValue({
+      id: 'product_e2e',
+      title: 'Test PDF',
+      slug: 'test-pdf',
+      currency: 'usd',
+      priceInCents: 2_000,
+      sellerId: 'seller_e2e',
+      seller: {
+        userId: 'seller_user',
+        stripeAccountId: 'acct_e2e',
+        chargesEnabled: true,
+      },
+    }),
+  },
+  order: { findUnique: vi.fn().mockResolvedValue(null) },
+};
 
 describe('Stripe endpoints (e2e)', () => {
   let app: INestApplication<App>;
@@ -36,13 +55,14 @@ describe('Stripe endpoints (e2e)', () => {
   const retrieveSession = vi.spyOn(stripeClient.checkout.sessions, 'retrieve');
 
   beforeAll(async () => {
+    process.env.ENABLE_LEGACY_PLAN_CHECKOUT = 'true';
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     })
       .overrideProvider(STRIPE_CLIENT)
       .useValue(stripeClient)
       .overrideProvider(PrismaService)
-      .useValue({ $queryRaw: vi.fn().mockResolvedValue([1]) })
+      .useValue(prismaMock)
       .overrideProvider(ORDERS_REPOSITORY)
       .useValue(new InMemoryOrdersRepository())
       .compile();
@@ -81,6 +101,48 @@ describe('Stripe endpoints (e2e)', () => {
       metadata: { planId: 'pro' },
       payment_intent_data: { metadata: { planId: 'pro' } },
     });
+  });
+
+  it('creates guest marketplace checkout from the stored product data and rejects tampered fields', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/checkout')
+      .send({ productId: 'product_e2e', priceInCents: 1, sellerId: 'attacker' })
+      .expect(400);
+    expect(response.body.statusCode).toBe(400);
+    expect(createSession).not.toHaveBeenCalled();
+
+    const checkout = await request(app.getHttpServer())
+      .post('/checkout')
+      .send({ productId: 'product_e2e' })
+      .expect(201);
+    expect(checkout.body).toEqual({ url: checkoutUrl });
+    expect(createSession).toHaveBeenCalledTimes(1);
+    expect(createSession.mock.calls[0]?.[0]).toMatchObject({
+      line_items: [
+        {
+          price_data: {
+            unit_amount: 2_000,
+            product_data: { name: 'Test PDF' },
+          },
+          quantity: 1,
+        },
+      ],
+      payment_intent_data: {
+        application_fee_amount: 300,
+        transfer_data: { destination: 'acct_e2e' },
+      },
+    });
+  });
+
+  it('treats an invalid optional Clerk bearer token as guest checkout', async () => {
+    await request(app.getHttpServer())
+      .post('/checkout')
+      .set('Authorization', 'Bearer deliberately-invalid-token')
+      .send({ productId: 'product_e2e' })
+      .expect(201);
+    expect(createSession.mock.calls[0]?.[0]).not.toHaveProperty(
+      'customer_email',
+    );
   });
 
   it('rejects a checkout session id without the cs_ prefix', async () => {

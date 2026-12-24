@@ -31,9 +31,13 @@ export class StripeController {
   constructor(private readonly stripe: StripeService) {}
 
   @Post('checkout')
+  // Deprecated fixed-plan path; remove after clients migrate to POST /checkout.
   @Public()
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
-  @ApiOperation({ summary: 'Create a Stripe Checkout Session' })
+  @ApiOperation({
+    summary: 'Create a legacy fixed-plan Checkout Session',
+    deprecated: true,
+  })
   @ApiCreatedResponse({
     schema: { example: { url: 'https://checkout.stripe.com/...' } },
   })

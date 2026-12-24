@@ -1,6 +1,8 @@
 import {
   BadGatewayException,
   BadRequestException,
+  ConflictException,
+  NotFoundException,
   Inject,
   Injectable,
   ServiceUnavailableException,
@@ -9,6 +11,10 @@ import { ConfigService } from '@nestjs/config';
 import { PinoLogger } from 'nestjs-pino';
 import { randomUUID } from 'node:crypto';
 import Stripe from 'stripe';
+import { PrismaService } from '../../database/prisma.service.js';
+import { AppConfigService } from '../../config/configuration.js';
+import type { AuthenticatedUser } from '../auth/auth.types.js';
+import { computePlatformFee } from './platform-fee.js';
 import { isPlanId, PLANS } from '../../common/constants/plans.constant.js';
 import type { Environment } from '../../config/env.schema.js';
 import { STRIPE_CLIENT } from './stripe.constants.js';
@@ -18,28 +24,37 @@ export interface CheckoutSessionDisplay {
   paymentStatus: Stripe.Checkout.Session.PaymentStatus;
   planId: string | null;
   customerEmail: string | null;
+  orderStatus?: string | null;
+  productTitle?: string | null;
+  orderId?: string | null;
 }
 
 @Injectable()
 export class StripeService {
   private readonly frontendUrl: string;
   private readonly webhookSecret: string | undefined;
+  private readonly marketplaceConfig: AppConfigService['marketplace'];
 
   constructor(
     @Inject(STRIPE_CLIENT) private readonly stripe: Stripe | null,
     config: ConfigService<Environment, true>,
+    private readonly appConfig: AppConfigService,
+    private readonly prisma: PrismaService,
     private readonly logger: PinoLogger,
   ) {
     this.frontendUrl = config
       .getOrThrow('FRONTEND_URL', { infer: true })
       .replace(/\/$/, '');
     this.webhookSecret = config.get('STRIPE_WEBHOOK_SECRET', { infer: true });
+    this.marketplaceConfig = appConfig.marketplace;
   }
 
   async createCheckoutSession(
     requestedPlanId: unknown,
     requestIdempotencyKey?: string,
   ): Promise<{ url: string }> {
+    if (!this.marketplaceConfig.enableLegacyPlanCheckout)
+      throw new NotFoundException();
     if (!isPlanId(requestedPlanId)) {
       throw new BadRequestException(
         'planId must be one of: basic, pro, bundle.',
@@ -95,11 +110,114 @@ export class StripeService {
     }
   }
 
+  async createMarketplaceCheckout(
+    productId: string,
+    buyer: AuthenticatedUser | undefined,
+    requestIdempotencyKey: string,
+  ): Promise<{ url: string }> {
+    const product = await this.prisma.product.findFirst({
+      where: { id: productId, status: 'PUBLISHED' },
+      include: { seller: true },
+    });
+    if (!product)
+      throw new NotFoundException({
+        code: 'PRODUCT_NOT_FOUND',
+        message: 'Product is unavailable.',
+      });
+    if (!product.seller.chargesEnabled || !product.seller.stripeAccountId) {
+      throw new ConflictException({
+        code: 'SELLER_NOT_READY',
+        message: 'Seller cannot accept payments.',
+      });
+    }
+    if (buyer?.id === product.seller.userId) {
+      throw new BadRequestException({
+        code: 'OWN_PRODUCT',
+        message: 'You cannot purchase your own product.',
+      });
+    }
+    const fee = computePlatformFee(
+      product.priceInCents,
+      this.marketplaceConfig,
+    );
+    const stripe = this.requireStripe();
+    const metadata: Stripe.MetadataParam = {
+      productId: product.id,
+      sellerId: product.sellerId,
+      priceInCents: String(product.priceInCents),
+      platformFee: String(fee.platformFee),
+      productTitle: product.title,
+      currency: product.currency,
+      ...(buyer ? { buyerUserId: buyer.id } : {}),
+    };
+    try {
+      const session = await stripe.checkout.sessions.create(
+        {
+          mode: 'payment',
+          line_items: [
+            {
+              price_data: {
+                currency: product.currency,
+                unit_amount: product.priceInCents,
+                product_data: { name: product.title },
+              },
+              quantity: 1,
+            },
+          ],
+          payment_intent_data: {
+            application_fee_amount: fee.platformFee,
+            transfer_data: { destination: product.seller.stripeAccountId },
+            metadata,
+          },
+          metadata,
+          ...(buyer ? { customer_email: buyer.email } : {}),
+          expires_at: Math.floor(Date.now() / 1_000) + 30 * 60,
+          success_url: `${this.frontendUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: `${this.frontendUrl}/cancel?product=${encodeURIComponent(product.slug)}`,
+        },
+        { idempotencyKey: requestIdempotencyKey },
+      );
+      if (!session.url)
+        throw new BadGatewayException(
+          'Unable to start checkout. Please try again.',
+        );
+      return { url: session.url };
+    } catch (error: unknown) {
+      if (error instanceof BadGatewayException) throw error;
+      this.logger.error(
+        { ...this.errorSummary(error), productId },
+        'Marketplace Checkout Session creation failed',
+      );
+      throw new BadGatewayException(
+        'Unable to start checkout. Please try again.',
+      );
+    }
+  }
+
   async retrieveSession(sessionId: string): Promise<CheckoutSessionDisplay> {
     const stripe = this.requireStripe();
     try {
       const session = await stripe.checkout.sessions.retrieve(sessionId);
       const planId = session.metadata?.planId;
+      if (session.metadata?.productId) {
+        const order = await this.prisma.order.findUnique({
+          where: { checkoutSessionId: session.id },
+        });
+        const email =
+          session.customer_details?.email ??
+          session.customer_email ??
+          order?.customerEmail ??
+          null;
+        return {
+          status: session.status,
+          paymentStatus: session.payment_status,
+          planId: null,
+          customerEmail: this.maskEmail(email),
+          orderStatus: order?.status ?? null,
+          productTitle: order?.productTitle ?? null,
+          orderId: order?.id ?? null,
+        };
+      }
       return {
         status: session.status,
         paymentStatus: session.payment_status,
@@ -114,6 +232,13 @@ export class StripeService {
       );
       throw new BadGatewayException('Unable to retrieve checkout status.');
     }
+  }
+
+  private maskEmail(email: string | null): string | null {
+    if (!email) return null;
+    const [local, domain] = email.split('@');
+    if (!local || !domain) return null;
+    return `${local[0]}***@${domain}`;
   }
 
   constructWebhookEvent(rawBody: Buffer, signature: string): Stripe.Event {

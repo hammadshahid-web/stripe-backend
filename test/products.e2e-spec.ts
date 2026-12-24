@@ -67,24 +67,20 @@ describe('Products routes (e2e)', () => {
   };
   const service = {
     create: vi.fn().mockResolvedValue(safeProduct),
-    mine: vi
-      .fn()
-      .mockResolvedValue({
-        items: [safeProduct],
-        total: 1,
-        page: 1,
-        pageSize: 20,
-      }),
+    mine: vi.fn().mockResolvedValue({
+      items: [safeProduct],
+      total: 1,
+      page: 1,
+      pageSize: 20,
+    }),
     get: vi.fn().mockResolvedValue(safeProduct),
     update: vi.fn().mockResolvedValue(safeProduct),
     delete: vi.fn().mockResolvedValue({ deleted: true }),
-    uploadUrl: vi
-      .fn()
-      .mockResolvedValue({
-        url: 'http://storage.test',
-        fields: {},
-        key: 'files/seller/p1/test.pdf',
-      }),
+    uploadUrl: vi.fn().mockResolvedValue({
+      url: 'http://storage.test',
+      fields: {},
+      key: 'files/seller/p1/test.pdf',
+    }),
     uploadComplete: vi.fn().mockResolvedValue(safeProduct),
     submit: vi
       .fn()

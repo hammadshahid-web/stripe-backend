@@ -1,15 +1,23 @@
-import { BadGatewayException, BadRequestException } from '@nestjs/common';
+import {
+  BadGatewayException,
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PinoLogger } from 'nestjs-pino';
 import Stripe from 'stripe';
 import type { Environment } from '../../config/env.schema.js';
 import { StripeService } from './stripe.service.js';
+import type { AppConfigService } from '../../config/configuration.js';
+import type { PrismaService } from '../../database/prisma.service.js';
 
 describe('StripeService', () => {
   const createSession = vi.fn();
   const retrieveSession = vi.fn();
   const constructEvent = vi.fn();
   const logError = vi.fn();
+  const findProduct = vi.fn();
   const stripe = {
     checkout: {
       sessions: { create: createSession, retrieve: retrieveSession },
@@ -32,7 +40,22 @@ describe('StripeService', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    service = new StripeService(stripe, config, logger);
+    service = new StripeService(
+      stripe,
+      config,
+      {
+        marketplace: {
+          enableLegacyPlanCheckout: true,
+          platformFeePercent: 15,
+          platformFeeMinCents: 50,
+        },
+      } as AppConfigService,
+      {
+        product: { findFirst: findProduct },
+        order: { findUnique: vi.fn() },
+      } as unknown as PrismaService,
+      logger,
+    );
     createSession.mockResolvedValue({
       id: 'cs_test_session',
       url: 'https://checkout.stripe.com/c/pay/cs_test_session',
@@ -44,6 +67,19 @@ describe('StripeService', () => {
       metadata: { planId: 'pro' },
       customer_details: { email: 'customer@example.com' },
       customer_email: null,
+    });
+    findProduct.mockResolvedValue({
+      id: 'product_1',
+      title: 'A book',
+      slug: 'a-book',
+      currency: 'usd',
+      priceInCents: 2_000,
+      sellerId: 'seller_1',
+      seller: {
+        userId: 'seller_user',
+        stripeAccountId: 'acct_test_1',
+        chargesEnabled: true,
+      },
     });
   });
 
@@ -104,5 +140,81 @@ describe('StripeService', () => {
       'Unable to start checkout. Please try again.',
     );
     expect(logError).toHaveBeenCalled();
+  });
+
+  it('builds a marketplace destination charge only from database product values', async () => {
+    await expect(
+      service.createMarketplaceCheckout('product_1', undefined, 'key_1'),
+    ).resolves.toEqual({
+      url: 'https://checkout.stripe.com/c/pay/cs_test_session',
+    });
+    expect(findProduct).toHaveBeenCalledWith({
+      where: { id: 'product_1', status: 'PUBLISHED' },
+      include: { seller: true },
+    });
+    const [params, options] = createSession.mock.calls.at(-1) as [
+      Stripe.Checkout.SessionCreateParams,
+      Stripe.RequestOptions,
+    ];
+    expect(params).toMatchObject({
+      mode: 'payment',
+      line_items: [
+        {
+          price_data: {
+            currency: 'usd',
+            unit_amount: 2_000,
+            product_data: { name: 'A book' },
+          },
+          quantity: 1,
+        },
+      ],
+      payment_intent_data: {
+        application_fee_amount: 300,
+        transfer_data: { destination: 'acct_test_1' },
+        metadata: {
+          productId: 'product_1',
+          sellerId: 'seller_1',
+          priceInCents: '2000',
+          platformFee: '300',
+        },
+      },
+      metadata: {
+        productId: 'product_1',
+        sellerId: 'seller_1',
+        priceInCents: '2000',
+        platformFee: '300',
+      },
+      cancel_url: 'http://localhost:3000/cancel?product=a-book',
+    });
+    expect(params).not.toHaveProperty('payment_intent_data.on_behalf_of');
+    expect(options.idempotencyKey).toBe('key_1');
+  });
+
+  it('rejects unavailable, unready, and self-owned products before contacting Stripe', async () => {
+    findProduct.mockResolvedValueOnce(null);
+    await expect(
+      service.createMarketplaceCheckout('missing', undefined, 'key_2'),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    findProduct.mockResolvedValueOnce({
+      seller: { chargesEnabled: false, stripeAccountId: 'acct_test_1' },
+    });
+    await expect(
+      service.createMarketplaceCheckout('pending', undefined, 'key_3'),
+    ).rejects.toBeInstanceOf(ConflictException);
+    findProduct.mockResolvedValueOnce({
+      seller: {
+        userId: 'buyer_1',
+        chargesEnabled: true,
+        stripeAccountId: 'acct_test_1',
+      },
+    });
+    await expect(
+      service.createMarketplaceCheckout(
+        'own',
+        { id: 'buyer_1', email: 'buyer@example.test' } as never,
+        'key_4',
+      ),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(createSession).not.toHaveBeenCalled();
   });
 });

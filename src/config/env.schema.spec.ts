@@ -48,6 +48,32 @@ describe('environment validation', () => {
     expect(environment.CLERK_WEBHOOK_SIGNING_SECRET).toBeUndefined();
   });
 
+  it('validates marketplace defaults and requires a sender when Resend is configured', () => {
+    expect(
+      envSchema.parse({ DATABASE_URL: databaseUrl })
+        .ENABLE_LEGACY_PLAN_CHECKOUT,
+    ).toBeUndefined();
+    expect(
+      envSchema.parse({
+        DATABASE_URL: databaseUrl,
+        ENABLE_LEGACY_PLAN_CHECKOUT: 'false',
+      }).ENABLE_LEGACY_PLAN_CHECKOUT,
+    ).toBe(false);
+    expect(
+      envSchema.safeParse({
+        DATABASE_URL: databaseUrl,
+        RESEND_API_KEY: 're_example',
+      }).success,
+    ).toBe(false);
+    expect(
+      envSchema.safeParse({
+        DATABASE_URL: databaseUrl,
+        RESEND_API_KEY: 're_example',
+        EMAIL_FROM: 'orders@example.test',
+      }).success,
+    ).toBe(true);
+  });
+
   it('requires a valid PostgreSQL DATABASE_URL outside test', () => {
     const missing = envSchema.safeParse({ NODE_ENV: 'development' });
     expect(missing.success).toBe(false);

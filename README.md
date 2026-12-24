@@ -16,26 +16,34 @@ Run the API with `npm run start:dev`. It listens on port 3001 by default; Swagge
 
 ## Environment variables
 
-| Variable                       | Default / required                | Notes                                                                                                                                                          |
-| ------------------------------ | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NODE_ENV`                     | `development`                     | `development`, `test`, or `production`                                                                                                                         |
-| `PORT`                         | `3001`                            | HTTP port, 1-65535                                                                                                                                             |
-| `FRONTEND_URL`                 | `http://localhost:3000`           | The sole allowed CORS origin                                                                                                                                   |
-| `STRIPE_SECRET_KEY`            | unset                             | Optional outside production; use an `sk_test_...` key locally                                                                                                  |
-| `STRIPE_WEBHOOK_SECRET`        | unset                             | Optional outside production; use the `whsec_...` value from Stripe CLI                                                                                         |
-| `STRIPE_CONNECT_WEBHOOK_SECRET`| unset                             | Optional in development; required in production. Signing secret for the separate thin Connect event destination.                                                |
-| `CLERK_SECRET_KEY`             | unset                             | Optional in development; required in production. Clerk backend API secret key. Never expose it to frontend client code.                                        |
-| `CLERK_PUBLISHABLE_KEY`        | unset                             | Optional in development; required in production. Clerk publishable key.                                                                                        |
-| `CLERK_WEBHOOK_SIGNING_SECRET` | unset                             | Optional in development; required in production. `whsec_...` signing secret for `POST /webhooks/clerk`.                                                        |
-| `ADMIN_EMAILS`                 | unset                             | Comma-separated verified emails that receive `ADMIN` on first provisioning. Normalized case-insensitively.                                                     |
-| `LOG_LEVEL`                    | `info`                            | Pino level                                                                                                                                                     |
-| `DATABASE_URL`                 | required (except `NODE_ENV=test`) | PostgreSQL connection string. In tests, `DATABASE_URL_TEST` is used when present.                                                                              |
-| `DATABASE_URL_TEST`            | unset                             | Optional test database URL. Required to run Prisma integration tests.                                                                                          |
-| `DIRECT_URL`                   | unset                             | Optional direct (non-pooled) PostgreSQL URL for Prisma Migrate. Set this when `DATABASE_URL` points to a pooled runtime endpoint (for example Neon `-pooler`). |
-| `OBSERVE_APP_KEY`              | unset                             | Optional NestJS Observe application key                                                                                                                        |
-| `OBSERVE_APP_SECRET`           | unset                             | Optional NestJS Observe application secret                                                                                                                     |
+| Variable                          | Default / required                | Notes                                                                                                                                                          |
+| --------------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                        | `development`                     | `development`, `test`, or `production`                                                                                                                         |
+| `PORT`                            | `3001`                            | HTTP port, 1-65535                                                                                                                                             |
+| `FRONTEND_URL`                    | `http://localhost:3000`           | The sole allowed CORS origin                                                                                                                                   |
+| `STRIPE_SECRET_KEY`               | unset                             | Optional outside production; use an `sk_test_...` key locally                                                                                                  |
+| `STRIPE_WEBHOOK_SECRET`           | unset                             | Optional outside production; use the `whsec_...` value from Stripe CLI                                                                                         |
+| `STRIPE_CONNECT_WEBHOOK_SECRET`   | unset                             | Optional in development; required in production. Signing secret for the separate thin Connect event destination.                                               |
+| `CLERK_SECRET_KEY`                | unset                             | Optional in development; required in production. Clerk backend API secret key. Never expose it to frontend client code.                                        |
+| `CLERK_PUBLISHABLE_KEY`           | unset                             | Optional in development; required in production. Clerk publishable key.                                                                                        |
+| `CLERK_WEBHOOK_SIGNING_SECRET`    | unset                             | Optional in development; required in production. `whsec_...` signing secret for `POST /webhooks/clerk`.                                                        |
+| `ADMIN_EMAILS`                    | unset                             | Comma-separated verified emails that receive `ADMIN` on first provisioning. Normalized case-insensitively.                                                     |
+| `LOG_LEVEL`                       | `info`                            | Pino level                                                                                                                                                     |
+| `PLATFORM_FEE_PERCENT`            | `15`                              | Commission percentage, from 0 to 50                                                                                                                            |
+| `PLATFORM_FEE_MIN_CENTS`          | `50`                              | Minimum platform commission, capped at product price                                                                                                           |
+| `DOWNLOAD_MAX_COUNT`              | `5`                               | Successful token redemptions allowed                                                                                                                           |
+| `DOWNLOAD_LINK_TTL_HOURS`         | `168`                             | Download token lifetime                                                                                                                                        |
+| `DOWNLOAD_SIGNED_URL_TTL_SECONDS` | `60`                              | Storage URL lifetime, max 900 seconds                                                                                                                          |
+| `RESEND_API_KEY`                  | unset                             | Optional in development; required in production. Official Resend SDK key.                                                                                      |
+| `EMAIL_FROM`                      | unset                             | Required with `RESEND_API_KEY` and in production; verify the sender domain in Resend.                                                                          |
+| `ENABLE_LEGACY_PLAN_CHECKOUT`     | `false`                           | Enable the deprecated `/stripe/checkout` fixed-plan API only for a deliberate local migration test                                                             |
+| `DATABASE_URL`                    | required (except `NODE_ENV=test`) | PostgreSQL connection string. In tests, `DATABASE_URL_TEST` is used when present.                                                                              |
+| `DATABASE_URL_TEST`               | unset                             | Optional test database URL. Required to run Prisma integration tests.                                                                                          |
+| `DIRECT_URL`                      | unset                             | Optional direct (non-pooled) PostgreSQL URL for Prisma Migrate. Set this when `DATABASE_URL` points to a pooled runtime endpoint (for example Neon `-pooler`). |
+| `OBSERVE_APP_KEY`                 | unset                             | Optional NestJS Observe application key                                                                                                                        |
+| `OBSERVE_APP_SECRET`              | unset                             | Optional NestJS Observe application secret                                                                                                                     |
 
-Production startup requires the Stripe and Clerk variables marked as required above. If deployed behind a reverse proxy, configure Express `trust proxy` for the known proxy hops/IPs in the deployment adapter before relying on client IP rate limits; do not trust arbitrary forwarded headers.
+Production startup requires the Stripe, Clerk, and email variables marked as required above. If deployed behind a reverse proxy, configure Express `trust proxy` for the known proxy hops/IPs in the deployment adapter before relying on client IP rate limits; do not trust arbitrary forwarded headers.
 
 ## Database
 
@@ -162,23 +170,63 @@ Without a token, `GET /users/me` returns `401`. With a valid token it returns `2
 
 ## Stripe
 
-The Stripe SDK default API version for checkout and payment webhooks is `2026-11-18.endive`. Accounts v2 Connect calls override this per request to `2026-12-16.endive`. Checkout prices are always read from the backend plan catalog. Orders and processed Stripe events are persisted in PostgreSQL; webhook fulfillment is idempotent and race-safe.
+The Stripe Node SDK is `23.2.0`. Payment calls use API version `2026-11-18.endive`; Accounts v2 Connect calls override this per request to `2026-12-16.endive`. Marketplace prices are always read from the database. Orders and processed Stripe events are persisted in PostgreSQL; webhook fulfillment is idempotent and race-safe.
 
 ### Endpoints
 
-- `POST /stripe/checkout` - accepts `{ "planId": "basic" | "pro" | "bundle" }`; returns `{ "url": "https://checkout.stripe.com/..." }`. Limit: 10 requests per minute per IP.
+- `POST /checkout` - accepts only `{ "productId": "..." }`; optional Clerk bearer auth links signed-in buyers to the order. Guest checkout remains supported. Returns `{ "url": "https://checkout.stripe.com/..." }`. Limit: 10 requests per minute per IP.
+- `POST /stripe/checkout` - deprecated legacy plan checkout. Disabled by default in all environments; set `ENABLE_LEGACY_PLAN_CHECKOUT=true` only for a deliberate local migration test.
 - `POST /stripe/webhook` - Stripe-only endpoint requiring the raw request body and a valid `stripe-signature`; returns `{ "received": true }` after handling or acknowledging an event.
-- `GET /stripe/session/:sessionId` - accepts a Checkout Session ID beginning with `cs_`; returns only `{ "status", "paymentStatus", "planId", "customerEmail" }`.
+- `GET /stripe/session/:sessionId` - legacy sessions retain `{ "status", "paymentStatus", "planId", "customerEmail" }`; marketplace sessions add `orderStatus` and `productTitle` and mask the email. No token or download URL is returned.
+- `POST /downloads/redeem` - accepts `{ "token": "..." }`; atomically consumes one use and returns a short-lived signed attachment URL.
+- `POST /downloads/resend` - accepts `{ "email": "buyer@example.com" }`; always returns a generic response to reduce email enumeration.
+- `POST /orders/:id/resend` - authenticated order owner can request a fresh download link.
 - `GET /health` - includes app memory and a cheap database check (`SELECT 1`); returns a failing status when the database is unavailable.
 
 ### Local test flow
 
 1. Install and authenticate the [Stripe CLI](https://docs.stripe.com/stripe-cli): `stripe login`.
 2. Start Postgres and apply migrations, then start the backend (`npm run start:dev`). In another terminal run `stripe listen --forward-to localhost:3001/stripe/webhook`. Copy the printed `whsec_...` secret into `backend/.env` as `STRIPE_WEBHOOK_SECRET`, then restart the backend.
-3. Start the frontend and create a Checkout Session using a plan button. In Stripe Checkout, use test card `4242 4242 4242 4242`, any future expiry, any CVC, and any ZIP/postal code.
-4. Complete checkout to send a real paid session event to the listener and verify fulfillment. `stripe trigger checkout.session.completed` can verify CLI webhook delivery. When a paid session is fulfilled, the log says `Order fulfilled exactly once`; when Stripe retries or resends the same event ID, the log says `Duplicate fulfillment skipped` / `Duplicate Stripe event skipped` and delivery is not repeated.
-5. Confirm the database contains exactly one order row for the Checkout Session (for example with `npm run db:studio` or `docker compose exec postgres psql -U launchkit -d launchkit -c "select checkout_session_id, status, delivered_at from orders;"`).
+3. Create and publish a product from a seller whose connected account has `chargesEnabled=true`. Open its storefront and call `POST /checkout` with the product ID only. In Stripe Checkout, use test card `4242 4242 4242 4242`, any future expiry, any CVC, and any ZIP/postal code.
+4. Complete checkout to send a verified paid session event to the listener. Fulfillment comes from webhooks, never the success redirect. `stripe trigger checkout.session.completed` can check CLI connectivity but a real Checkout purchase is needed to exercise marketplace metadata.
+5. Confirm one paid order and one download row in Prisma Studio. Use the email link to POST the token to `/downloads/redeem`; the response is a short-lived signed URL. Repeat the redeem calls to verify the configured limit, and try after a full refund to verify revocation.
 6. For additional cases, use 3D Secure card `4000 0025 0000 3155` and declined card `4000 0000 0000 0002`.
+
+### Marketplace payment and delivery
+
+```text
+buyer -> POST /checkout {productId}
+     -> backend checks published product, seller readiness, ownership and database price
+     -> Stripe Checkout destination charge (platform application fee + transfer destination)
+     -> verified checkout.session.completed / async_payment_succeeded webhook
+     -> one transaction records ProcessedEvent, immutable purchase snapshot, and hashed download token
+     -> Resend email (or development DEBUG fallback) sends a frontend link
+     -> buyer POSTs token to /downloads/redeem -> one atomic counter increment -> short-lived private signed GET
+```
+
+The platform fee is `min(price, max(PLATFORM_FEE_MIN_CENTS, round(price × PLATFORM_FEE_PERCENT / 100)))`; seller amount is price minus fee. For a $20.00 product with defaults of 15% and 50 cents, the platform keeps $3.00 and the destination account receives $17.00 before Stripe processing fees. Fees are capped at the full price.
+
+`/stripe/webhook` handles `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `payment_intent.payment_failed`, `charge.refunded`, `charge.dispute.created`, and `charge.dispute.closed`, plus the existing Connect snapshot account update. Stripe signature verification is required. Full refunds revoke the link; partial refunds and disputes make downloads unavailable. Delivery failures return 500 so Stripe retries; the database stores only SHA-256 token hashes.
+
+When issuing a platform refund for a destination charge, set Stripe's `reverse_transfer=true` and `refund_application_fee=true` so the seller transfer is reversed and the platform fee is returned proportionally. The payment webhook records Stripe's refund result; this backend does not expose a refund-initiation API.
+
+Download redemption is POST-only so link scanners do not use a customer's allowance. The token is 32 cryptographically random bytes encoded as base64url; a database conditional update checks expiry, paid/non-disputed state and the download count atomically. Only then is a 60-second presigned GET issued with attachment disposition and a sanitized file name. Raw download tokens are not stored or logged. `DOWNLOAD_MAX_COUNT`, `DOWNLOAD_LINK_TTL_HOURS`, and `DOWNLOAD_SIGNED_URL_TTL_SECONDS` tune these defaults.
+
+Email uses the official `resend` SDK. Set `RESEND_API_KEY` and `EMAIL_FROM` after verifying the sender domain in Resend. Without a key, development logs only the subject and link at DEBUG level; production requires a key and sender and never uses the fallback. Resend-by-email is IP throttled and additionally limited to three requests per email per hour; responses do not disclose whether an address has an order.
+
+For local payment webhooks, run the snapshot listener:
+
+```powershell
+stripe listen --events "checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired,payment_intent.payment_failed,charge.refunded,charge.dispute.created,charge.dispute.closed" --forward-to http://localhost:3001/stripe/webhook
+```
+
+Copy this listener's `whsec_...` to `STRIPE_WEBHOOK_SECRET`. For Connect, run a separate thin listener and copy its secret to `STRIPE_CONNECT_WEBHOOK_SECRET`:
+
+```powershell
+stripe listen --events "v2.core.account.updated,v2.core.account[requirements].updated,v2.core.account[configuration.merchant].capability_status_updated,v2.core.account[configuration.recipient].capability_status_updated,v2.core.account.closed" --forward-to http://localhost:3001/stripe/webhook/connect
+```
+
+The listener destinations must stay separate because Stripe does not mix snapshot and thin events for one destination. Test cards: `4242 4242 4242 4242` succeeds; `4000 0000 0000 0002` is declined; `4000 0025 0000 3155` requires 3DS. Use any future expiry, CVC and postal code.
 
 ## Scripts
 
@@ -216,8 +264,10 @@ The integration suite applies migrations to `DATABASE_URL_TEST` and covers order
 - `src/common/` - shared exception filter, constants, and extension points.
 - `src/database/` - Prisma module/service and database health indicator.
 - `src/health/` - Terminus-backed `GET /health` endpoint.
-- `src/modules/stripe/` - Checkout Session, webhook verification/handlers, and display-safe session lookup.
-- `src/modules/orders/` - order service, delivery placeholder, Prisma repository, and repository contract.
+- `src/modules/stripe/` - Marketplace and legacy Checkout Sessions, fee calculation, webhook verification/handlers, and display-safe session lookup.
+- `src/modules/orders/` - legacy order repository and atomic marketplace webhook fulfillment.
+- `src/modules/downloads/` - token redemption, atomic limits, private signed downloads, and link resend.
+- `src/modules/email/` - Resend integration and the development-only email fallback.
 - `src/app.module.ts`, `src/main.ts` - root module and HTTP bootstrap.
 - `prisma/` - Prisma schema and migrations.
 - `test/` - end-to-end HTTP tests and test support.
@@ -226,13 +276,13 @@ Run all tests with `npm test` and `npm run test:e2e`.
 
 ## Suggested next steps
 
-Connect a real email/download-delivery provider, implement product publishing and marketplace checkout with destination charges, configure live Stripe keys and production webhook destinations, and add refund/dispute fulfillment operations.
+Configure production Stripe, storage, Clerk, and Resend credentials; connect and verify the platform's production webhook destinations; add a frontend download landing page that POSTs tokens to `/downloads/redeem`.
 
 ## Seller onboarding with Stripe Connect
 
 `POST /sellers` creates the current user's seller profile and promotes a BUYER to SELLER in one database transaction. ADMIN keeps ADMIN and can also create a seller profile. The backend then creates an Accounts v2 connected account on the first onboarding-link request and returns a single-use Stripe-hosted Account Link. Identity and payout details are entered on Stripe; the app stores only the connected account ID, status booleans, a short disabled-reason code, a due-requirements flag, and the last sync time.
 
-The integration uses the installed Stripe Node SDK **23.2.0**. Checkout and payment-webhook calls retain the default API version **`2026-11-18.endive`**; Accounts v2 Connect calls use the newer per-request API version **`2026-12-16.endive`**. Accounts use the **Express** dashboard. The marketplace requests both merchant `card_payments` and recipient `stripe_balance.stripe_transfers` capabilities because the required seller status exposes both “can accept payments” and “can receive payouts.” The platform is configured as the fees and losses collector. Current checkout remains platform-only; destination charges are a later task. The Connect event destination is thin and has its own signing secret.
+The integration uses the installed Stripe Node SDK **23.2.0**. Checkout and payment-webhook calls retain the default API version **`2026-11-18.endive`**; Accounts v2 Connect calls use the newer per-request API version **`2026-12-16.endive`**. Accounts use the **Express** dashboard. The marketplace requests both merchant `card_payments` and recipient `stripe_balance.stripe_transfers` capabilities because the seller must accept card payments and receive transfers. The platform is configured as the fees and losses collector. Marketplace Checkout uses destination charges and an application fee. The Connect event destination is thin and has its own signing secret.
 
 ### Routes
 
@@ -263,6 +313,7 @@ Use the `whsec_...` printed by this listener for local testing. The CLI listener
 6. Use Stripe's Connect test-data instructions for any verification and payout details requested by the hosted flow. Then inspect `GET /sellers/me` or the seller dashboard for `COMPLETE` and both capability checks.
 
 The onboarding lifecycle is `NOT_STARTED` → `PENDING` → `COMPLETE`; Stripe can move an account to `RESTRICTED` later if requirements become past due or a capability is restricted. The webhook re-fetches the latest account before updating the database and uses the existing `ProcessedEvent` table for retry-safe idempotency.
+
 # Product uploads and review
 
 Local development includes SeaweedFS in Docker Compose (S3 endpoint on `http://localhost:8333`, persistent data volume, and localhost frontend CORS). Start it with `docker compose up -d seaweedfs`; the configured development bucket and credentials are in `.env.example`. SeaweedFS official quick start documents the one-node S3 endpoint and container use: https://github.com/seaweedfs/seaweedfs#docker.
@@ -273,6 +324,6 @@ Bucket CORS must allow the exact `FRONTEND_URL` origin, `POST` method, and reque
 
 Product status flow: `DRAFT → PENDING_REVIEW → PUBLISHED`; admins can move pending items to `REJECTED`, sellers can resubmit rejected items, and sellers can withdraw pending or published items to draft. Deleting products with orders archives them.
 
-Upload flow: request `POST /products/:id/upload-url`, POST the file directly to the returned storage URL with every returned form field, then call `POST /products/:id/upload-complete`. The API verifies ownership, object size/type and file magic bytes before recording metadata. Product files stay private; download URLs are intentionally not part of this module. Ownership failures return 404. Presigned uploads expire after five minutes and enforce content type and size. Slugs currently use a simple title slug plus random suffix; title search uses case-insensitive contains. Full-text search can be added later.
+Upload flow: request `POST /products/:id/upload-url`, POST the file directly to the returned storage URL with every returned form field, then call `POST /products/:id/upload-complete`. The API verifies ownership, object size/type and file magic bytes before recording metadata. Product files stay private; Marketplace downloads issue short-lived attachment URLs only after token redemption. Ownership failures return 404. Presigned uploads expire after five minutes and enforce content type and size. Slugs currently use a simple title slug plus random suffix; title search uses case-insensitive contains. Full-text search can be added later.
 
 The S3 adapter uses `@aws-sdk/client-s3`, `@aws-sdk/s3-presigned-post`, and `@aws-sdk/s3-request-presigner` **3.1195.0**. Products use a Prisma-backed `ProductsRepository`; service and controller tests cover ownership, transition checks, upload validation, storage-key hiding, role gates, and public-catalog access. Run `npm test` and `npm run test:e2e` for these checks.

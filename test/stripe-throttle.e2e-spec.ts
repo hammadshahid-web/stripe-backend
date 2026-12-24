@@ -21,6 +21,7 @@ describe('Stripe checkout throttle (e2e)', () => {
   });
 
   beforeAll(async () => {
+    process.env.ENABLE_LEGACY_PLAN_CHECKOUT = 'true';
     vi.spyOn(stripeClient.checkout.sessions, 'create').mockResolvedValue({
       id: 'cs_test_throttle',
       object: 'checkout.session',

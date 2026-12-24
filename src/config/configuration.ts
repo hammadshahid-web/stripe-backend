@@ -15,6 +15,16 @@ export interface AppConfiguration {
     webhookSecret?: string;
     connectWebhookSecret?: string;
   };
+  marketplace: {
+    platformFeePercent: number;
+    platformFeeMinCents: number;
+    downloadMaxCount: number;
+    downloadLinkTtlHours: number;
+    downloadSignedUrlTtlSeconds: number;
+    resendApiKey?: string;
+    emailFrom?: string;
+    enableLegacyPlanCheckout: boolean;
+  };
   clerk: {
     secretKey?: string;
     publishableKey?: string;
@@ -64,6 +74,17 @@ export function createConfiguration(
       secretKey: environment.STRIPE_SECRET_KEY,
       webhookSecret: environment.STRIPE_WEBHOOK_SECRET,
       connectWebhookSecret: environment.STRIPE_CONNECT_WEBHOOK_SECRET,
+    },
+    marketplace: {
+      platformFeePercent: environment.PLATFORM_FEE_PERCENT,
+      platformFeeMinCents: environment.PLATFORM_FEE_MIN_CENTS,
+      downloadMaxCount: environment.DOWNLOAD_MAX_COUNT,
+      downloadLinkTtlHours: environment.DOWNLOAD_LINK_TTL_HOURS,
+      downloadSignedUrlTtlSeconds: environment.DOWNLOAD_SIGNED_URL_TTL_SECONDS,
+      resendApiKey: environment.RESEND_API_KEY,
+      emailFrom: environment.EMAIL_FROM,
+      enableLegacyPlanCheckout:
+        environment.ENABLE_LEGACY_PLAN_CHECKOUT ?? false,
     },
     clerk: {
       secretKey: environment.CLERK_SECRET_KEY,
@@ -147,6 +168,30 @@ export class AppConfigService {
       MAX_COVER_IMAGE_MB: configService.getOrThrow('MAX_COVER_IMAGE_MB', {
         infer: true,
       }),
+      PLATFORM_FEE_PERCENT: configService.getOrThrow('PLATFORM_FEE_PERCENT', {
+        infer: true,
+      }),
+      PLATFORM_FEE_MIN_CENTS: configService.getOrThrow(
+        'PLATFORM_FEE_MIN_CENTS',
+        { infer: true },
+      ),
+      DOWNLOAD_MAX_COUNT: configService.getOrThrow('DOWNLOAD_MAX_COUNT', {
+        infer: true,
+      }),
+      DOWNLOAD_LINK_TTL_HOURS: configService.getOrThrow(
+        'DOWNLOAD_LINK_TTL_HOURS',
+        { infer: true },
+      ),
+      DOWNLOAD_SIGNED_URL_TTL_SECONDS: configService.getOrThrow(
+        'DOWNLOAD_SIGNED_URL_TTL_SECONDS',
+        { infer: true },
+      ),
+      RESEND_API_KEY: configService.get('RESEND_API_KEY', { infer: true }),
+      EMAIL_FROM: configService.get('EMAIL_FROM', { infer: true }),
+      ENABLE_LEGACY_PLAN_CHECKOUT: configService.get(
+        'ENABLE_LEGACY_PLAN_CHECKOUT',
+        { infer: true },
+      ),
       LOG_LEVEL: configService.getOrThrow('LOG_LEVEL', { infer: true }),
       OBSERVE_APP_KEY: configService.get('OBSERVE_APP_KEY', { infer: true }),
       OBSERVE_APP_SECRET: configService.get('OBSERVE_APP_SECRET', {
@@ -165,6 +210,13 @@ export class AppConfigService {
 
   get stripe(): AppConfiguration['stripe'] {
     return this.values.stripe;
+  }
+  get marketplace(): AppConfiguration['marketplace'] {
+    return this.values.marketplace;
+  }
+
+  get clerk(): AppConfiguration['clerk'] {
+    return this.values.clerk;
   }
 
   get database(): AppConfiguration['database'] {
