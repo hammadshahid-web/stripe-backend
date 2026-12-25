@@ -36,6 +36,7 @@ const prismaMock = {
       id: 'product_e2e',
       title: 'Test PDF',
       slug: 'test-pdf',
+      status: 'PUBLISHED',
       currency: 'usd',
       priceInCents: 2_000,
       sellerId: 'seller_e2e',
@@ -161,7 +162,7 @@ describe('Stripe endpoints (e2e)', () => {
       status: 'complete',
       paymentStatus: 'paid',
       planId: 'pro',
-      customerEmail: 'buyer@example.com',
+      customerEmail: 'b***@example.com',
     });
   });
 

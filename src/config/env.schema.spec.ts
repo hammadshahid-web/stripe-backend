@@ -3,6 +3,12 @@ import { envSchema, validateEnvironment } from './env.schema.js';
 const databaseUrl = 'postgresql://launchkit:launchkit@localhost:5432/launchkit';
 
 describe('environment validation', () => {
+  it('fails fast when E2E_MODE is enabled in production', () => {
+    expect(() =>
+      validateEnvironment({ NODE_ENV: 'production', E2E_MODE: 'true' }),
+    ).toThrow(/E2E_MODE.*must be disabled/);
+  });
+
   it('parses a valid development configuration', () => {
     const environment = validateEnvironment({
       NODE_ENV: 'development',
