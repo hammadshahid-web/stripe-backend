@@ -9,6 +9,7 @@ export default defineConfig({
     env: {
       NODE_ENV: 'test',
       LOG_LEVEL: 'silent',
+      JOBS_ENABLED: 'false',
       STRIPE_WEBHOOK_SECRET: 'whsec_e2e_test_secret',
     },
   },

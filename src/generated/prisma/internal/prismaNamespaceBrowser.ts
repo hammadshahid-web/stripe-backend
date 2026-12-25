@@ -54,8 +54,11 @@ export const ModelName = {
   User: 'User',
   Seller: 'Seller',
   Product: 'Product',
+  ProductReport: 'ProductReport',
   Order: 'Order',
   ProcessedEvent: 'ProcessedEvent',
+  JobRunLog: 'JobRunLog',
+  AuditLog: 'AuditLog',
   Download: 'Download'
 } as const
 
@@ -82,7 +85,8 @@ export const UserScalarFieldEnum = {
   name: 'name',
   role: 'role',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -101,7 +105,10 @@ export const SellerScalarFieldEnum = {
   disabledReason: 'disabledReason',
   lastSyncedAt: 'lastSyncedAt',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  isSuspended: 'isSuspended',
+  suspendedAt: 'suspendedAt',
+  suspensionReason: 'suspensionReason'
 } as const
 
 export type SellerScalarFieldEnum = (typeof SellerScalarFieldEnum)[keyof typeof SellerScalarFieldEnum]
@@ -131,6 +138,24 @@ export const ProductScalarFieldEnum = {
 export type ProductScalarFieldEnum = (typeof ProductScalarFieldEnum)[keyof typeof ProductScalarFieldEnum]
 
 
+export const ProductReportScalarFieldEnum = {
+  id: 'id',
+  productId: 'productId',
+  reporterUserId: 'reporterUserId',
+  reason: 'reason',
+  details: 'details',
+  contactEmail: 'contactEmail',
+  status: 'status',
+  resolutionNote: 'resolutionNote',
+  resolvedById: 'resolvedById',
+  resolvedAt: 'resolvedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductReportScalarFieldEnum = (typeof ProductReportScalarFieldEnum)[keyof typeof ProductReportScalarFieldEnum]
+
+
 export const OrderScalarFieldEnum = {
   id: 'id',
   checkoutSessionId: 'checkoutSessionId',
@@ -148,6 +173,7 @@ export const OrderScalarFieldEnum = {
   transferId: 'transferId',
   refundedAmount: 'refundedAmount',
   needsReview: 'needsReview',
+  recoveredByReconciliation: 'recoveredByReconciliation',
   reviewNote: 'reviewNote',
   reviewClearedById: 'reviewClearedById',
   reviewClearedAt: 'reviewClearedAt',
@@ -175,6 +201,36 @@ export const ProcessedEventScalarFieldEnum = {
 export type ProcessedEventScalarFieldEnum = (typeof ProcessedEventScalarFieldEnum)[keyof typeof ProcessedEventScalarFieldEnum]
 
 
+export const JobRunLogScalarFieldEnum = {
+  id: 'id',
+  jobName: 'jobName',
+  jobId: 'jobId',
+  status: 'status',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  durationMs: 'durationMs',
+  counts: 'counts',
+  error: 'error'
+} as const
+
+export type JobRunLogScalarFieldEnum = (typeof JobRunLogScalarFieldEnum)[keyof typeof JobRunLogScalarFieldEnum]
+
+
+export const AuditLogScalarFieldEnum = {
+  id: 'id',
+  actorUserId: 'actorUserId',
+  action: 'action',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  metadata: 'metadata',
+  ip: 'ip',
+  dedupeKey: 'dedupeKey',
+  createdAt: 'createdAt'
+} as const
+
+export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
 export const DownloadScalarFieldEnum = {
   id: 'id',
   orderId: 'orderId',
@@ -197,6 +253,14 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
@@ -211,4 +275,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 

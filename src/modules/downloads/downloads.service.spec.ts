@@ -57,7 +57,11 @@ describe('download eligibility', () => {
             id: 'order_db_id',
             status: 'PAID',
             needsReview: false,
-            product: { fileKey: 'private/file.zip', fileName: 'file.zip' },
+            product: {
+              fileKey: 'private/file.zip',
+              fileName: 'file.zip',
+              seller: { isSuspended: true },
+            },
           },
         }),
       },

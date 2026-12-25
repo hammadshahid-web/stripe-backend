@@ -12,6 +12,7 @@ import type { User, UserRole } from '../../generated/prisma/client.js';
 import { AppConfigService } from '../../config/configuration.js';
 import type { AuthenticatedUser } from '../auth/auth.types.js';
 import { UsersRepository } from './users.repository.js';
+import { AuditService } from '../audit/audit.service.js';
 
 interface CachedUser {
   user: AuthenticatedUser;
@@ -30,6 +31,7 @@ export class UsersService {
     private readonly usersRepository: UsersRepository,
     private readonly config: AppConfigService,
     private readonly logger: PinoLogger,
+    private readonly audit: AuditService,
   ) {}
 
   isClerkConfigured(): boolean {
@@ -153,6 +155,7 @@ export class UsersService {
     actor: AuthenticatedUser,
     userId: string,
     role: UserRole,
+    ip?: string,
   ): Promise<AuthenticatedUser> {
     if (actor.id === userId && actor.role === 'ADMIN' && role !== 'ADMIN') {
       throw new ForbiddenException(
@@ -170,10 +173,14 @@ export class UsersService {
       this.cacheUser(this.toAuthenticatedUser(updated));
     }
 
-    this.logger.info(
-      { actorUserId: actor.id, targetUserId: updated.id, role },
-      'User role updated',
-    );
+    await this.audit.record({
+      actorUserId: actor.id,
+      action: 'user.role_updated',
+      entityType: 'user',
+      entityId: updated.id,
+      metadata: { role },
+      ip,
+    });
 
     return this.toAuthenticatedUser(updated);
   }

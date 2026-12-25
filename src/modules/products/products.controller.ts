@@ -8,13 +8,27 @@ import {
   Patch,
   Post,
   Query,
+  BadRequestException,
+  Req,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
+import {
+  IsBoolean,
+  IsEmail,
+  IsIn,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
+import type { Request } from 'express';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import { OptionalAuth } from '../auth/decorators/optional-auth.decorator.js';
 import { Public } from '../auth/decorators/public.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import type { AuthenticatedUser } from '../auth/auth.types.js';
+import type { ProductReportStatus } from '../../generated/prisma/client.js';
 import { ProductsService } from './products.service.js';
 import {
   CreateProductDto,
@@ -24,6 +38,19 @@ import {
   UploadCompleteDto,
   UploadUrlDto,
 } from './dto/product.dto.js';
+
+class ProductReportDto {
+  @IsIn(['copyright', 'malware', 'scam', 'prohibited', 'other']) reason!:
+    'copyright' | 'malware' | 'scam' | 'prohibited' | 'other';
+  @IsOptional() @IsString() @MaxLength(1000) details?: string;
+  @IsOptional() @IsEmail() @MaxLength(254) contactEmail?: string;
+}
+
+class ResolveProductReportDto {
+  @IsIn(['REVIEWED', 'ACTIONED', 'DISMISSED']) status!: ProductReportStatus;
+  @IsString() @MinLength(5) @MaxLength(1000) note!: string;
+  @IsOptional() @IsBoolean() unpublish?: boolean;
+}
 
 @ApiTags('Products')
 @ApiBearerAuth()
@@ -111,11 +138,29 @@ export class CatalogController {
   item(@Param('slug') slug: string) {
     return this.products.catalogItem(slug);
   }
+
+  @OptionalAuth()
+  @Post(':id/report')
+  @Throttle({ default: { limit: 3, ttl: 3_600_000 } })
+  report(
+    @Param('id') id: string,
+    @Body() body: ProductReportDto,
+    @Req() request: Request & { user?: AuthenticatedUser },
+  ) {
+    const reason = body.reason.toUpperCase() as
+      'COPYRIGHT' | 'MALWARE' | 'SCAM' | 'PROHIBITED' | 'OTHER';
+    return this.products.reportProduct(
+      id,
+      { reason, details: body.details, contactEmail: body.contactEmail },
+      request.user?.id,
+    );
+  }
 }
 @ApiTags('Admin Products')
 @ApiBearerAuth()
 @Roles('ADMIN')
 @Controller('admin/products')
+@Throttle({ default: { limit: 30, ttl: 60_000 } })
 export class AdminProductsController {
   constructor(private readonly products: ProductsService) {}
   @Get() queue(@Query('status') status?: string) {
@@ -140,5 +185,45 @@ export class AdminProductsController {
     @Body() b: UnpublishProductDto,
   ) {
     return this.products.adminAction(u, id, 'unpublish', b.reason);
+  }
+}
+
+@ApiTags('Admin Product Reports')
+@ApiBearerAuth()
+@Roles('ADMIN')
+@Controller('admin/product-reports')
+@Throttle({ default: { limit: 20, ttl: 60_000 } })
+export class AdminProductReportsController {
+  constructor(private readonly products: ProductsService) {}
+  @Get()
+  list(
+    @Query('page', new ParseIntPipe({ optional: true })) page = 1,
+    @Query('pageSize', new ParseIntPipe({ optional: true })) pageSize = 25,
+    @Query('status') status?: ProductReportStatus,
+  ) {
+    if (
+      status &&
+      !['OPEN', 'REVIEWED', 'ACTIONED', 'DISMISSED'].includes(status)
+    )
+      throw new BadRequestException('Invalid report status.');
+    return this.products.adminReports({ page, pageSize, status });
+  }
+  @Post(':id/resolve')
+  resolve(
+    @Param('id') id: string,
+    @CurrentUser() admin: AuthenticatedUser,
+    @Body() body: ResolveProductReportDto,
+    @Req() request: Request,
+  ) {
+    return this.products.resolveReport(
+      id,
+      admin,
+      {
+        status: body.status,
+        note: body.note,
+        unpublish: body.unpublish === true,
+      },
+      request.ip,
+    );
   }
 }

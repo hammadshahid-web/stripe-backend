@@ -48,3 +48,24 @@ export const OrderStatus = {
 } as const
 
 export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus]
+
+
+export const ProductReportReason = {
+  COPYRIGHT: 'COPYRIGHT',
+  MALWARE: 'MALWARE',
+  SCAM: 'SCAM',
+  PROHIBITED: 'PROHIBITED',
+  OTHER: 'OTHER'
+} as const
+
+export type ProductReportReason = (typeof ProductReportReason)[keyof typeof ProductReportReason]
+
+
+export const ProductReportStatus = {
+  OPEN: 'OPEN',
+  REVIEWED: 'REVIEWED',
+  ACTIONED: 'ACTIONED',
+  DISMISSED: 'DISMISSED'
+} as const
+
+export type ProductReportStatus = (typeof ProductReportStatus)[keyof typeof ProductReportStatus]

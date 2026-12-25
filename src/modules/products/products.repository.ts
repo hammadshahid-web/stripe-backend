@@ -103,4 +103,71 @@ export class ProductsRepository {
       include: { seller: true },
     });
   }
+
+  createReport(data: Prisma.ProductReportUncheckedCreateInput) {
+    return this.prisma.productReport.create({ data });
+  }
+
+  listReports(input: {
+    skip: number;
+    take: number;
+    status?: Prisma.ProductReportWhereInput['status'];
+  }) {
+    const where = input.status ? { status: input.status } : {};
+    return Promise.all([
+      this.prisma.productReport.findMany({
+        where,
+        skip: input.skip,
+        take: input.take,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          product: {
+            select: {
+              id: true,
+              slug: true,
+              title: true,
+              seller: {
+                select: {
+                  id: true,
+                  displayName: true,
+                  user: { select: { email: true } },
+                },
+              },
+            },
+          },
+        },
+      }),
+      this.prisma.productReport.count({ where }),
+    ]);
+  }
+
+  findReport(id: string) {
+    return this.prisma.productReport.findUnique({
+      where: { id },
+      include: {
+        product: { include: { seller: { include: { user: true } } } },
+      },
+    });
+  }
+
+  resolveReport(id: string, data: Prisma.ProductReportUncheckedUpdateInput) {
+    return this.prisma.productReport.update({ where: { id }, data });
+  }
+
+  resolveReportWithProductAction(
+    id: string,
+    productId: string,
+    data: Prisma.ProductReportUncheckedUpdateInput,
+    unpublish: boolean,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      if (unpublish) {
+        await tx.product.updateMany({
+          where: { id: productId, status: 'PUBLISHED' },
+          data: { status: 'DRAFT', publishedAt: null },
+        });
+      }
+      return tx.productReport.update({ where: { id }, data });
+    });
+  }
 }

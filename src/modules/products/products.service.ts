@@ -24,15 +24,26 @@ import {
 } from './product-files.js';
 import { assertProductTransition, canEditProduct } from './product-state.js';
 import { ProductsRepository } from './products.repository.js';
+import { AuditService } from '../audit/audit.service.js';
+import { FILE_SCANNER, type FileScanner } from './file-scanner.js';
+import { EmailService, escapeHtml } from '../email/email.service.js';
+import type {
+  ProductReportReason,
+  ProductReportStatus,
+} from '../../generated/prisma/client.js';
 
 @Injectable()
 export class ProductsService {
   private readonly logger = new Logger(ProductsService.name);
+  private readonly reportLogger = new Logger('ProductReport');
 
   constructor(
     private readonly repository: ProductsRepository,
     private readonly config: AppConfigService,
     @Inject(STORAGE_SERVICE) private readonly storage: StorageService,
+    @Inject(FILE_SCANNER) private readonly scanner: FileScanner,
+    private readonly audit: AuditService,
+    private readonly email: EmailService,
   ) {}
 
   private safeProduct<
@@ -194,7 +205,9 @@ export class ProductsService {
         ? productKey(product.sellerId, product.id, dto.fileName)
         : coverKey(product.sellerId, product.id, dto.contentType);
     return {
-      ...(await this.storage.createUpload(key, dto.contentType, maxBytes)),
+      ...(await this.storage.createUpload(key, dto.contentType, maxBytes, {
+        publicRead: dto.kind === 'cover',
+      })),
       key,
     };
   }
@@ -224,16 +237,17 @@ export class ProductsService {
         !isProductContentType(metadata.contentType, kind)
       )
         throw new BadRequestException('Uploaded file metadata is invalid.');
+      const signatureBytes = kind === 'file' ? 8 : 12;
       if (
-        kind === 'file' &&
         !hasValidMagic(
-          await this.storage.firstBytes(key, 8),
+          await this.storage.firstBytes(key, signatureBytes),
           metadata.contentType,
         )
       )
         throw new BadRequestException(
-          'File contents do not match the declared type.',
+          'Uploaded contents do not match the declared type.',
         );
+      if (kind === 'file') await this.scanner.scan(key);
       const data =
         kind === 'file'
           ? {
@@ -346,6 +360,109 @@ export class ProductsService {
     };
   }
 
+  async reportProduct(
+    productId: string,
+    input: {
+      reason: ProductReportReason;
+      details?: string;
+      contactEmail?: string;
+    },
+    reporterUserId?: string,
+  ) {
+    const product = await this.repository.findById(productId);
+    if (!product || product.status !== 'PUBLISHED')
+      throw new NotFoundException('Product not found.');
+    return this.repository.createReport({
+      productId,
+      reporterUserId: reporterUserId ?? null,
+      reason: input.reason,
+      details: input.details?.trim() || null,
+      contactEmail: input.contactEmail?.trim().toLowerCase() || null,
+    });
+  }
+
+  async adminReports(input: {
+    page: number;
+    pageSize: number;
+    status?: ProductReportStatus;
+  }) {
+    if (
+      !Number.isInteger(input.page) ||
+      input.page < 1 ||
+      input.page > 100_000 ||
+      !Number.isInteger(input.pageSize) ||
+      input.pageSize < 1 ||
+      input.pageSize > 100
+    )
+      throw new BadRequestException('Invalid pagination.');
+    const [items, total] = await this.repository.listReports({
+      skip: (input.page - 1) * input.pageSize,
+      take: input.pageSize,
+      status: input.status,
+    });
+    return { items, total, page: input.page, pageSize: input.pageSize };
+  }
+
+  async resolveReport(
+    reportId: string,
+    admin: AuthenticatedUser,
+    input: { status: ProductReportStatus; note: string; unpublish: boolean },
+    ip?: string,
+  ) {
+    const report = await this.repository.findReport(reportId);
+    if (!report) throw new NotFoundException('Report not found.');
+    if (report.status === 'ACTIONED' || report.status === 'DISMISSED')
+      throw new ConflictException('This report has already been closed.');
+    const note = input.note.trim();
+    if (note.length < 5 || note.length > 1000)
+      throw new BadRequestException(
+        'Resolution note must be between 5 and 1000 characters.',
+      );
+    await this.repository.resolveReportWithProductAction(
+      reportId,
+      report.productId,
+      {
+        status: input.status,
+        resolutionNote: note,
+        resolvedById: admin.id,
+        resolvedAt: new Date(),
+      },
+      input.unpublish,
+    );
+    await this.audit.record({
+      actorUserId: admin.id,
+      action: 'product_report.resolved',
+      entityType: 'product_report',
+      entityId: reportId,
+      metadata: { status: input.status, unpublish: input.unpublish, note },
+      ip,
+    });
+    if (input.unpublish) {
+      const title = escapeHtml(report.product.title);
+      try {
+        await this.email.send({
+          to: report.product.seller.user.email,
+          subject: 'A product listing was unpublished',
+          text: `Your product "${report.product.title}" was unpublished after a marketplace report review.`,
+          html: `<p>Your product <strong>${title}</strong> was unpublished after a marketplace report review.</p>`,
+        });
+      } catch (error: unknown) {
+        this.reportLogger.warn(
+          {
+            errorType: error instanceof Error ? error.name : 'UnknownError',
+            reportId,
+          },
+          'Seller notification email failed after product report action',
+        );
+      }
+    }
+    return {
+      resolved: true,
+      status: input.status,
+      unpublished: input.unpublish,
+    };
+  }
+
   async adminQueue(status = 'PENDING_REVIEW') {
     if (!Object.values(ProductStatus).includes(status as ProductStatus))
       throw new BadRequestException('Invalid product status.');
@@ -386,15 +503,13 @@ export class ProductsService {
       rejectionReason: action === 'reject' ? cleanReason : null,
       publishedAt: action === 'approve' ? new Date() : null,
     });
-    this.logger.log(
-      {
-        adminId: admin.id,
-        productId: id,
-        action,
-        ...(cleanReason ? { reason: cleanReason } : {}),
-      },
-      'Product review action',
-    );
+    await this.audit.record({
+      actorUserId: admin.id,
+      action: `product.${action}`,
+      entityType: 'product',
+      entityId: id,
+      metadata: cleanReason ? { reason: cleanReason } : undefined,
+    });
     return this.safeProduct(updated);
   }
 }

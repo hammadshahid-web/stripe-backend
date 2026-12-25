@@ -6,11 +6,22 @@ import { SellersController } from './sellers.controller.js';
 import { SellersRepository } from './sellers.repository.js';
 import { SellersService } from './sellers.service.js';
 import { StripeConnectService } from './stripe-connect.service.js';
+import { SellerAdminController } from './seller-admin.controller.js';
+import { SellerAdminService } from './seller-admin.service.js';
 
 @Module({
   imports: [StripeCoreModule, UsersModule],
-  controllers: [SellersController, ConnectWebhookController],
-  providers: [SellersRepository, SellersService, StripeConnectService],
-  exports: [SellersService],
+  controllers: [
+    SellersController,
+    ConnectWebhookController,
+    SellerAdminController,
+  ],
+  providers: [
+    SellersRepository,
+    SellersService,
+    StripeConnectService,
+    SellerAdminService,
+  ],
+  exports: [SellersService, SellersRepository, StripeConnectService],
 })
 export class SellersModule {}

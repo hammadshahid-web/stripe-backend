@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { PinoLogger } from 'nestjs-pino';
 import type Stripe from 'stripe';
@@ -7,6 +7,8 @@ import { AppConfigService } from '../../config/configuration.js';
 import { DeliveryService } from './delivery.service.js';
 import { computePlatformFee } from '../stripe/platform-fee.js';
 import { OrdersOperationsService } from './orders-operations.service.js';
+import { JobsService } from '../jobs/jobs.service.js';
+import { fromPrisma } from 'pg-boss';
 
 @Injectable()
 export class MarketplaceOrdersService {
@@ -16,6 +18,7 @@ export class MarketplaceOrdersService {
     private readonly delivery: DeliveryService,
     private readonly logger: PinoLogger,
     private readonly operations: OrdersOperationsService,
+    @Optional() private readonly jobs?: JobsService,
   ) {}
 
   async fulfill(
@@ -62,10 +65,6 @@ export class MarketplaceOrdersService {
       Boolean(metadataBuyerId && !buyerExists) ||
       (session.metadata?.currency !== undefined &&
         session.metadata.currency !== session.currency);
-    const token = this.delivery.createToken();
-    const expiresAt = new Date(
-      Date.now() + this.config.marketplace.downloadLinkTtlHours * 3_600_000,
-    );
     const paymentIntent = session.payment_intent;
     const paymentIntentId =
       typeof paymentIntent === 'string'
@@ -124,12 +123,23 @@ export class MarketplaceOrdersService {
             where: { orderId: order.id },
             create: {
               orderId: order.id,
-              tokenHash: token.hash,
-              expiresAt,
+              tokenHash: this.delivery.createToken().hash,
+              expiresAt: new Date(
+                Date.now() +
+                  this.config.marketplace.downloadLinkTtlHours * 3_600_000,
+              ),
               maxDownloads: this.config.marketplace.downloadMaxCount,
             },
             update: {},
           });
+          if (!mismatch && this.jobs) {
+            await this.jobs.sendInTransaction(
+              'deliver-order',
+              { orderId: order.id },
+              fromPrisma(tx),
+              { singletonKey: `order:${order.id}` },
+            );
+          }
         }
       });
     } catch (error: unknown) {
@@ -162,11 +172,51 @@ export class MarketplaceOrdersService {
       );
       return;
     }
+  }
 
+  async deliverOrder(
+    orderId: string,
+    retryCount = 0,
+    force = false,
+  ): Promise<void> {
+    const order = await this.prisma.order.findUnique({
+      where: { id: orderId },
+      include: { product: true, downloads: true },
+    });
+    const downloadableStatus =
+      order?.status === 'PAID' ||
+      (order?.status === 'PARTIALLY_REFUNDED' && order.disputeStatus === 'won');
+    if (
+      !order ||
+      (!force && order.deliveredAt) ||
+      !downloadableStatus ||
+      order.needsReview
+    )
+      return;
+    if (
+      !order.product?.fileKey ||
+      !order.product.fileName ||
+      !order.downloads[0] ||
+      !order.customerEmail
+    ) {
+      await this.prisma.order.update({
+        where: { id: order.id },
+        data: { needsReview: true },
+      });
+      this.logger.error(
+        { orderId },
+        'Paid order cannot be delivered because product file or buyer email is missing',
+      );
+      return;
+    }
+    const token = this.delivery.createToken();
+    const expiresAt = new Date(
+      Date.now() + this.config.marketplace.downloadLinkTtlHours * 3_600_000,
+    );
     const claimId = randomUUID();
     const claim = await this.prisma.order.updateMany({
       where: {
-        checkoutSessionId: session.id,
+        id: order.id,
         deliveredAt: null,
         OR: [
           { deliveryClaimId: null },
@@ -178,32 +228,43 @@ export class MarketplaceOrdersService {
     if (claim.count === 0) return;
 
     try {
-      const order = await this.prisma.order.findUnique({
-        where: { checkoutSessionId: session.id },
-        select: { id: true },
-      });
-      if (!order)
-        throw new Error('Marketplace order disappeared before delivery.');
       const amount = new Intl.NumberFormat('en-US', {
         style: 'currency',
-        currency: orderData.currency.toUpperCase(),
-      }).format(expectedPrice / 100);
+        currency: order.currency.toUpperCase(),
+      }).format((order.priceInCents ?? order.amountTotal) / 100);
       await this.delivery.deliverMarketplace({
         orderId: order.id,
-        sessionId: session.id,
+        sessionId: order.checkoutSessionId,
         claimId,
-        email,
+        email: order.customerEmail,
         token: token.raw,
         expiresAt,
-        productTitle: product.title,
+        productTitle: order.productTitle ?? order.product.title,
         amount,
         maxDownloads: this.config.marketplace.downloadMaxCount,
       });
     } catch (error: unknown) {
       await this.prisma.order.updateMany({
-        where: { checkoutSessionId: session.id, deliveryClaimId: claimId },
-        data: { deliveryClaimId: null, deliveryClaimedAt: null },
+        where: { id: order.id, deliveryClaimId: claimId },
+        data:
+          retryCount >= 8
+            ? {
+                deliveryClaimId: null,
+                deliveryClaimedAt: null,
+                needsReview: true,
+              }
+            : { deliveryClaimId: null, deliveryClaimedAt: null },
       });
+      if (retryCount >= 8) {
+        this.logger.error(
+          {
+            orderId: order.id,
+            errorType: error instanceof Error ? error.name : 'UnknownError',
+          },
+          'Order delivery retries exhausted; order needs review',
+        );
+        throw error;
+      }
       throw error;
     }
   }

@@ -24,6 +24,7 @@ function makeDbUser(overrides: Partial<User> = {}): User {
     role: 'BUYER',
     createdAt: new Date('2026-01-01T00:00:00.000Z'),
     updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+    deletedAt: null,
     ...overrides,
   };
 }
@@ -56,12 +57,14 @@ function makeService(options?: { adminEmails?: string[] }) {
     error: vi.fn(),
   };
 
+  const audit = { record: vi.fn().mockResolvedValue(undefined) };
   const service = new UsersService(
     usersRepository as never,
     config as never,
     logger as never,
+    audit as never,
   );
-  return { service, usersRepository, logger };
+  return { service, usersRepository, logger, audit };
 }
 
 describe('UsersService.findOrProvisionByClerkId', () => {
@@ -243,6 +246,32 @@ describe('UsersService.updateRole', () => {
       'Admins cannot remove their own admin role.',
     );
     expect(usersRepository.updateRole).not.toHaveBeenCalled();
+  });
+
+  it('persists an audit record for a successful role update', async () => {
+    const { service, usersRepository, audit } = makeService();
+    usersRepository.updateRole.mockResolvedValue(
+      makeDbUser({ role: 'SELLER' }),
+    );
+    await service.updateRole(
+      {
+        id: 'admin_1',
+        clerkId: 'clerk_admin',
+        email: 'admin@example.com',
+        name: 'Admin',
+        role: 'ADMIN',
+      },
+      'usr_1',
+      'SELLER',
+      '127.0.0.1',
+    );
+    expect(audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'user.role_updated',
+        entityId: 'usr_1',
+        ip: '127.0.0.1',
+      }),
+    );
   });
 });
 

@@ -206,6 +206,11 @@ export class StripeConnectService {
         'Stripe Connect webhook is not configured.',
       );
     }
-    return this.client().parseEventNotification(rawBody, signature, secret);
+    return this.client().parseEventNotification(
+      rawBody,
+      signature,
+      secret,
+      this.config.stripe.webhookToleranceSeconds,
+    );
   }
 }

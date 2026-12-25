@@ -59,6 +59,7 @@ export type OrderMinAggregateOutputType = {
   transferId: string | null
   refundedAmount: number | null
   needsReview: boolean | null
+  recoveredByReconciliation: boolean | null
   reviewNote: string | null
   reviewClearedById: string | null
   reviewClearedAt: Date | null
@@ -89,6 +90,7 @@ export type OrderMaxAggregateOutputType = {
   transferId: string | null
   refundedAmount: number | null
   needsReview: boolean | null
+  recoveredByReconciliation: boolean | null
   reviewNote: string | null
   reviewClearedById: string | null
   reviewClearedAt: Date | null
@@ -119,6 +121,7 @@ export type OrderCountAggregateOutputType = {
   transferId: number
   refundedAmount: number
   needsReview: number
+  recoveredByReconciliation: number
   reviewNote: number
   reviewClearedById: number
   reviewClearedAt: number
@@ -167,6 +170,7 @@ export type OrderMinAggregateInputType = {
   transferId?: true
   refundedAmount?: true
   needsReview?: true
+  recoveredByReconciliation?: true
   reviewNote?: true
   reviewClearedById?: true
   reviewClearedAt?: true
@@ -197,6 +201,7 @@ export type OrderMaxAggregateInputType = {
   transferId?: true
   refundedAmount?: true
   needsReview?: true
+  recoveredByReconciliation?: true
   reviewNote?: true
   reviewClearedById?: true
   reviewClearedAt?: true
@@ -227,6 +232,7 @@ export type OrderCountAggregateInputType = {
   transferId?: true
   refundedAmount?: true
   needsReview?: true
+  recoveredByReconciliation?: true
   reviewNote?: true
   reviewClearedById?: true
   reviewClearedAt?: true
@@ -344,6 +350,7 @@ export type OrderGroupByOutputType = {
   transferId: string | null
   refundedAmount: number
   needsReview: boolean
+  recoveredByReconciliation: boolean
   reviewNote: string | null
   reviewClearedById: string | null
   reviewClearedAt: Date | null
@@ -397,6 +404,7 @@ export type OrderWhereInput = {
   transferId?: Prisma.StringNullableFilter<"Order"> | string | null
   refundedAmount?: Prisma.IntFilter<"Order"> | number
   needsReview?: Prisma.BoolFilter<"Order"> | boolean
+  recoveredByReconciliation?: Prisma.BoolFilter<"Order"> | boolean
   reviewNote?: Prisma.StringNullableFilter<"Order"> | string | null
   reviewClearedById?: Prisma.StringNullableFilter<"Order"> | string | null
   reviewClearedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
@@ -431,6 +439,7 @@ export type OrderOrderByWithRelationInput = {
   transferId?: Prisma.SortOrderInput | Prisma.SortOrder
   refundedAmount?: Prisma.SortOrder
   needsReview?: Prisma.SortOrder
+  recoveredByReconciliation?: Prisma.SortOrder
   reviewNote?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewClearedById?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewClearedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -468,6 +477,7 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   transferId?: Prisma.StringNullableFilter<"Order"> | string | null
   refundedAmount?: Prisma.IntFilter<"Order"> | number
   needsReview?: Prisma.BoolFilter<"Order"> | boolean
+  recoveredByReconciliation?: Prisma.BoolFilter<"Order"> | boolean
   reviewNote?: Prisma.StringNullableFilter<"Order"> | string | null
   reviewClearedById?: Prisma.StringNullableFilter<"Order"> | string | null
   reviewClearedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
@@ -502,6 +512,7 @@ export type OrderOrderByWithAggregationInput = {
   transferId?: Prisma.SortOrderInput | Prisma.SortOrder
   refundedAmount?: Prisma.SortOrder
   needsReview?: Prisma.SortOrder
+  recoveredByReconciliation?: Prisma.SortOrder
   reviewNote?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewClearedById?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewClearedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -540,6 +551,7 @@ export type OrderScalarWhereWithAggregatesInput = {
   transferId?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   refundedAmount?: Prisma.IntWithAggregatesFilter<"Order"> | number
   needsReview?: Prisma.BoolWithAggregatesFilter<"Order"> | boolean
+  recoveredByReconciliation?: Prisma.BoolWithAggregatesFilter<"Order"> | boolean
   reviewNote?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   reviewClearedById?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   reviewClearedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
@@ -567,6 +579,7 @@ export type OrderCreateInput = {
   transferId?: string | null
   refundedAmount?: number
   needsReview?: boolean
+  recoveredByReconciliation?: boolean
   reviewNote?: string | null
   reviewClearedById?: string | null
   reviewClearedAt?: Date | string | null
@@ -601,6 +614,7 @@ export type OrderUncheckedCreateInput = {
   transferId?: string | null
   refundedAmount?: number
   needsReview?: boolean
+  recoveredByReconciliation?: boolean
   reviewNote?: string | null
   reviewClearedById?: string | null
   reviewClearedAt?: Date | string | null
@@ -629,6 +643,7 @@ export type OrderUpdateInput = {
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAmount?: Prisma.IntFieldUpdateOperationsInput | number
   needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  recoveredByReconciliation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -663,6 +678,7 @@ export type OrderUncheckedUpdateInput = {
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAmount?: Prisma.IntFieldUpdateOperationsInput | number
   needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  recoveredByReconciliation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -694,6 +710,7 @@ export type OrderCreateManyInput = {
   transferId?: string | null
   refundedAmount?: number
   needsReview?: boolean
+  recoveredByReconciliation?: boolean
   reviewNote?: string | null
   reviewClearedById?: string | null
   reviewClearedAt?: Date | string | null
@@ -721,6 +738,7 @@ export type OrderUpdateManyMutationInput = {
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAmount?: Prisma.IntFieldUpdateOperationsInput | number
   needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  recoveredByReconciliation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -751,6 +769,7 @@ export type OrderUncheckedUpdateManyInput = {
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAmount?: Prisma.IntFieldUpdateOperationsInput | number
   needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  recoveredByReconciliation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -791,6 +810,7 @@ export type OrderCountOrderByAggregateInput = {
   transferId?: Prisma.SortOrder
   refundedAmount?: Prisma.SortOrder
   needsReview?: Prisma.SortOrder
+  recoveredByReconciliation?: Prisma.SortOrder
   reviewNote?: Prisma.SortOrder
   reviewClearedById?: Prisma.SortOrder
   reviewClearedAt?: Prisma.SortOrder
@@ -829,6 +849,7 @@ export type OrderMaxOrderByAggregateInput = {
   transferId?: Prisma.SortOrder
   refundedAmount?: Prisma.SortOrder
   needsReview?: Prisma.SortOrder
+  recoveredByReconciliation?: Prisma.SortOrder
   reviewNote?: Prisma.SortOrder
   reviewClearedById?: Prisma.SortOrder
   reviewClearedAt?: Prisma.SortOrder
@@ -859,6 +880,7 @@ export type OrderMinOrderByAggregateInput = {
   transferId?: Prisma.SortOrder
   refundedAmount?: Prisma.SortOrder
   needsReview?: Prisma.SortOrder
+  recoveredByReconciliation?: Prisma.SortOrder
   reviewNote?: Prisma.SortOrder
   reviewClearedById?: Prisma.SortOrder
   reviewClearedAt?: Prisma.SortOrder
@@ -1051,6 +1073,7 @@ export type OrderCreateWithoutBuyerInput = {
   transferId?: string | null
   refundedAmount?: number
   needsReview?: boolean
+  recoveredByReconciliation?: boolean
   reviewNote?: string | null
   reviewClearedById?: string | null
   reviewClearedAt?: Date | string | null
@@ -1083,6 +1106,7 @@ export type OrderUncheckedCreateWithoutBuyerInput = {
   transferId?: string | null
   refundedAmount?: number
   needsReview?: boolean
+  recoveredByReconciliation?: boolean
   reviewNote?: string | null
   reviewClearedById?: string | null
   reviewClearedAt?: Date | string | null
@@ -1143,6 +1167,7 @@ export type OrderScalarWhereInput = {
   transferId?: Prisma.StringNullableFilter<"Order"> | string | null
   refundedAmount?: Prisma.IntFilter<"Order"> | number
   needsReview?: Prisma.BoolFilter<"Order"> | boolean
+  recoveredByReconciliation?: Prisma.BoolFilter<"Order"> | boolean
   reviewNote?: Prisma.StringNullableFilter<"Order"> | string | null
   reviewClearedById?: Prisma.StringNullableFilter<"Order"> | string | null
   reviewClearedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
@@ -1170,6 +1195,7 @@ export type OrderCreateWithoutSellerInput = {
   transferId?: string | null
   refundedAmount?: number
   needsReview?: boolean
+  recoveredByReconciliation?: boolean
   reviewNote?: string | null
   reviewClearedById?: string | null
   reviewClearedAt?: Date | string | null
@@ -1202,6 +1228,7 @@ export type OrderUncheckedCreateWithoutSellerInput = {
   transferId?: string | null
   refundedAmount?: number
   needsReview?: boolean
+  recoveredByReconciliation?: boolean
   reviewNote?: string | null
   reviewClearedById?: string | null
   reviewClearedAt?: Date | string | null
@@ -1256,6 +1283,7 @@ export type OrderCreateWithoutProductInput = {
   transferId?: string | null
   refundedAmount?: number
   needsReview?: boolean
+  recoveredByReconciliation?: boolean
   reviewNote?: string | null
   reviewClearedById?: string | null
   reviewClearedAt?: Date | string | null
@@ -1288,6 +1316,7 @@ export type OrderUncheckedCreateWithoutProductInput = {
   transferId?: string | null
   refundedAmount?: number
   needsReview?: boolean
+  recoveredByReconciliation?: boolean
   reviewNote?: string | null
   reviewClearedById?: string | null
   reviewClearedAt?: Date | string | null
@@ -1342,6 +1371,7 @@ export type OrderCreateWithoutDownloadsInput = {
   transferId?: string | null
   refundedAmount?: number
   needsReview?: boolean
+  recoveredByReconciliation?: boolean
   reviewNote?: string | null
   reviewClearedById?: string | null
   reviewClearedAt?: Date | string | null
@@ -1375,6 +1405,7 @@ export type OrderUncheckedCreateWithoutDownloadsInput = {
   transferId?: string | null
   refundedAmount?: number
   needsReview?: boolean
+  recoveredByReconciliation?: boolean
   reviewNote?: string | null
   reviewClearedById?: string | null
   reviewClearedAt?: Date | string | null
@@ -1418,6 +1449,7 @@ export type OrderUpdateWithoutDownloadsInput = {
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAmount?: Prisma.IntFieldUpdateOperationsInput | number
   needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  recoveredByReconciliation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1451,6 +1483,7 @@ export type OrderUncheckedUpdateWithoutDownloadsInput = {
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAmount?: Prisma.IntFieldUpdateOperationsInput | number
   needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  recoveredByReconciliation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1480,6 +1513,7 @@ export type OrderCreateManyBuyerInput = {
   transferId?: string | null
   refundedAmount?: number
   needsReview?: boolean
+  recoveredByReconciliation?: boolean
   reviewNote?: string | null
   reviewClearedById?: string | null
   reviewClearedAt?: Date | string | null
@@ -1507,6 +1541,7 @@ export type OrderUpdateWithoutBuyerInput = {
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAmount?: Prisma.IntFieldUpdateOperationsInput | number
   needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  recoveredByReconciliation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1539,6 +1574,7 @@ export type OrderUncheckedUpdateWithoutBuyerInput = {
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAmount?: Prisma.IntFieldUpdateOperationsInput | number
   needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  recoveredByReconciliation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1569,6 +1605,7 @@ export type OrderUncheckedUpdateManyWithoutBuyerInput = {
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAmount?: Prisma.IntFieldUpdateOperationsInput | number
   needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  recoveredByReconciliation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1598,6 +1635,7 @@ export type OrderCreateManySellerInput = {
   transferId?: string | null
   refundedAmount?: number
   needsReview?: boolean
+  recoveredByReconciliation?: boolean
   reviewNote?: string | null
   reviewClearedById?: string | null
   reviewClearedAt?: Date | string | null
@@ -1625,6 +1663,7 @@ export type OrderUpdateWithoutSellerInput = {
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAmount?: Prisma.IntFieldUpdateOperationsInput | number
   needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  recoveredByReconciliation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1657,6 +1696,7 @@ export type OrderUncheckedUpdateWithoutSellerInput = {
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAmount?: Prisma.IntFieldUpdateOperationsInput | number
   needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  recoveredByReconciliation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1687,6 +1727,7 @@ export type OrderUncheckedUpdateManyWithoutSellerInput = {
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAmount?: Prisma.IntFieldUpdateOperationsInput | number
   needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  recoveredByReconciliation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1716,6 +1757,7 @@ export type OrderCreateManyProductInput = {
   transferId?: string | null
   refundedAmount?: number
   needsReview?: boolean
+  recoveredByReconciliation?: boolean
   reviewNote?: string | null
   reviewClearedById?: string | null
   reviewClearedAt?: Date | string | null
@@ -1743,6 +1785,7 @@ export type OrderUpdateWithoutProductInput = {
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAmount?: Prisma.IntFieldUpdateOperationsInput | number
   needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  recoveredByReconciliation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1775,6 +1818,7 @@ export type OrderUncheckedUpdateWithoutProductInput = {
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAmount?: Prisma.IntFieldUpdateOperationsInput | number
   needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  recoveredByReconciliation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1805,6 +1849,7 @@ export type OrderUncheckedUpdateManyWithoutProductInput = {
   transferId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   refundedAmount?: Prisma.IntFieldUpdateOperationsInput | number
   needsReview?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  recoveredByReconciliation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   reviewNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewClearedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1866,6 +1911,7 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   transferId?: boolean
   refundedAmount?: boolean
   needsReview?: boolean
+  recoveredByReconciliation?: boolean
   reviewNote?: boolean
   reviewClearedById?: boolean
   reviewClearedAt?: boolean
@@ -1901,6 +1947,7 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   transferId?: boolean
   refundedAmount?: boolean
   needsReview?: boolean
+  recoveredByReconciliation?: boolean
   reviewNote?: boolean
   reviewClearedById?: boolean
   reviewClearedAt?: boolean
@@ -1934,6 +1981,7 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   transferId?: boolean
   refundedAmount?: boolean
   needsReview?: boolean
+  recoveredByReconciliation?: boolean
   reviewNote?: boolean
   reviewClearedById?: boolean
   reviewClearedAt?: boolean
@@ -1967,6 +2015,7 @@ export type OrderSelectScalar = {
   transferId?: boolean
   refundedAmount?: boolean
   needsReview?: boolean
+  recoveredByReconciliation?: boolean
   reviewNote?: boolean
   reviewClearedById?: boolean
   reviewClearedAt?: boolean
@@ -1980,7 +2029,7 @@ export type OrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "checkoutSessionId" | "paymentIntentId" | "planId" | "productId" | "sellerId" | "customerEmail" | "buyerUserId" | "productTitle" | "priceInCents" | "amountTotal" | "platformFee" | "sellerAmount" | "transferId" | "refundedAmount" | "needsReview" | "reviewNote" | "reviewClearedById" | "reviewClearedAt" | "disputeStatus" | "currency" | "status" | "deliveredAt" | "deliveryClaimId" | "deliveryClaimedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "checkoutSessionId" | "paymentIntentId" | "planId" | "productId" | "sellerId" | "customerEmail" | "buyerUserId" | "productTitle" | "priceInCents" | "amountTotal" | "platformFee" | "sellerAmount" | "transferId" | "refundedAmount" | "needsReview" | "recoveredByReconciliation" | "reviewNote" | "reviewClearedById" | "reviewClearedAt" | "disputeStatus" | "currency" | "status" | "deliveredAt" | "deliveryClaimId" | "deliveryClaimedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   product?: boolean | Prisma.Order$productArgs<ExtArgs>
   seller?: boolean | Prisma.Order$sellerArgs<ExtArgs>
@@ -2024,6 +2073,7 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     transferId: string | null
     refundedAmount: number
     needsReview: boolean
+    recoveredByReconciliation: boolean
     reviewNote: string | null
     reviewClearedById: string | null
     reviewClearedAt: Date | null
@@ -2478,6 +2528,7 @@ export interface OrderFieldRefs {
   readonly transferId: Prisma.FieldRef<"Order", 'String'>
   readonly refundedAmount: Prisma.FieldRef<"Order", 'Int'>
   readonly needsReview: Prisma.FieldRef<"Order", 'Boolean'>
+  readonly recoveredByReconciliation: Prisma.FieldRef<"Order", 'Boolean'>
   readonly reviewNote: Prisma.FieldRef<"Order", 'String'>
   readonly reviewClearedById: Prisma.FieldRef<"Order", 'String'>
   readonly reviewClearedAt: Prisma.FieldRef<"Order", 'DateTime'>

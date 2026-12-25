@@ -78,9 +78,11 @@ describe('product ownership and upload checks', () => {
     };
     const storageMocks = {
       delete: vi.fn<StorageService['delete']>().mockResolvedValue(undefined),
+      list: vi.fn<StorageService['list']>().mockResolvedValue({ objects: [] }),
       createUpload: vi.fn<StorageService['createUpload']>(),
       head: vi.fn<StorageService['head']>(),
       firstBytes: vi.fn<StorageService['firstBytes']>(),
+      stream: vi.fn<StorageService['stream']>(),
       publicUrl: vi.fn<StorageService['publicUrl']>(),
       presignDownload: vi.fn<StorageService['presignDownload']>(),
     };
@@ -91,6 +93,9 @@ describe('product ownership and upload checks', () => {
       repository,
       config,
       storageMocks as StorageService,
+      { scan: vi.fn() } as never,
+      { record: vi.fn() } as never,
+      { send: vi.fn() } as never,
     );
     return { service, prisma, storageMocks };
   }
@@ -165,6 +170,43 @@ describe('product ownership and upload checks', () => {
     expect(storageMocks.createUpload).not.toHaveBeenCalled();
   });
 
+  it('marks only cover uploads public in the signed form policy', async () => {
+    const { service, storageMocks } = setup();
+    storageMocks.createUpload.mockResolvedValue({
+      url: 'http://storage.test',
+      fields: {},
+      expiresAt: new Date().toISOString(),
+    });
+
+    await service.uploadUrl(user, 'p1', {
+      kind: 'cover',
+      fileName: 'cover.webp',
+      contentType: 'image/webp',
+      size: 100,
+    });
+    await service.uploadUrl(user, 'p1', {
+      kind: 'file',
+      fileName: 'book.zip',
+      contentType: 'application/zip',
+      size: 100,
+    });
+
+    expect(storageMocks.createUpload).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining('covers/'),
+      'image/webp',
+      2 * 1024 * 1024,
+      { publicRead: true },
+    );
+    expect(storageMocks.createUpload).toHaveBeenNthCalledWith(
+      2,
+      expect.stringContaining('files/'),
+      'application/zip',
+      100 * 1024 * 1024,
+      { publicRead: false },
+    );
+  });
+
   it('rejects upload completion keys outside this product and seller prefix', async () => {
     const { service, storageMocks } = setup();
     await expect(
@@ -193,5 +235,58 @@ describe('product ownership and upload checks', () => {
       service.uploadComplete(user, 'p1', 'file', key),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(storageMocks.delete).toHaveBeenCalledWith(key);
+  });
+
+  it('rejects a cover image whose bytes do not match its declared image type', async () => {
+    const { service, storageMocks } = setup();
+    storageMocks.head.mockResolvedValue({
+      size: 12,
+      contentType: 'image/webp',
+    });
+    storageMocks.firstBytes.mockResolvedValue(
+      Uint8Array.from([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+    );
+    const key = 'covers/seller_a/p1/cover.webp';
+
+    await expect(
+      service.uploadComplete(user, 'p1', 'cover', key),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(storageMocks.delete).toHaveBeenCalledWith(key);
+  });
+
+  it('stores a bounded abuse report against an existing published product without accepting extra fields', async () => {
+    const repository = {
+      findById: vi
+        .fn()
+        .mockResolvedValue({ id: 'p_public', status: 'PUBLISHED' }),
+      createReport: vi
+        .fn()
+        .mockResolvedValue({ id: 'report_1', status: 'OPEN' }),
+    };
+    const service = new ProductsService(
+      repository as never,
+      config,
+      {} as never,
+      { scan: vi.fn() } as never,
+      { record: vi.fn() } as never,
+      { send: vi.fn() } as never,
+    );
+    await service.reportProduct(
+      'p_public',
+      {
+        reason: 'MALWARE',
+        details: 'The archive appears unsafe.',
+        contactEmail: 'reporter@example.test',
+      },
+      'user_1',
+    );
+    expect(repository.createReport).toHaveBeenCalledWith(
+      expect.objectContaining({
+        productId: 'p_public',
+        reason: 'MALWARE',
+        reporterUserId: 'user_1',
+        contactEmail: 'reporter@example.test',
+      }),
+    );
   });
 });

@@ -9,7 +9,7 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
     bufferLogs: true,
-    rawBody: true, // Preserve the untouched webhook body for later Stripe signature verification.
+    bodyParser: false,
   });
 
   app.useLogger(app.get(Logger));

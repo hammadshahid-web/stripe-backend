@@ -1,5 +1,6 @@
 import { ForbiddenException, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { describe, expect, it, vi } from 'vitest';
 import { RolesGuard } from './roles.guard.js';
 
 function makeContext(role?: 'BUYER' | 'SELLER' | 'ADMIN'): ExecutionContext {
@@ -50,6 +51,16 @@ describe('RolesGuard', () => {
   it('rejects a buyer when SELLER is required', () => {
     const reflector = {
       getAllAndOverride: vi.fn().mockReturnValue(['SELLER']),
+    } as unknown as Reflector;
+    const guard = new RolesGuard(reflector);
+    expect(() => guard.canActivate(makeContext('BUYER'))).toThrow(
+      ForbiddenException,
+    );
+  });
+
+  it('rejects a buyer on an admin-only route with 403', () => {
+    const reflector = {
+      getAllAndOverride: vi.fn().mockReturnValue(['ADMIN']),
     } as unknown as Reflector;
     const guard = new RolesGuard(reflector);
     expect(() => guard.canActivate(makeContext('BUYER'))).toThrow(

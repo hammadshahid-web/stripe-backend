@@ -12,9 +12,11 @@ import {
   AdminOrdersController,
 } from './orders-operations.controller.js';
 import { OrdersOperationsService } from './orders-operations.service.js';
+import { JobsModule } from '../jobs/jobs.module.js';
+import { OrdersJobRegistrar } from './orders-job-registrar.js';
 
 @Module({
-  imports: [EmailModule, StripeCoreModule],
+  imports: [EmailModule, StripeCoreModule, JobsModule],
   controllers: [
     BuyerOrdersController,
     SellerOrdersController,
@@ -26,6 +28,7 @@ import { OrdersOperationsService } from './orders-operations.service.js';
     OrdersService,
     MarketplaceOrdersService,
     OrdersOperationsService,
+    OrdersJobRegistrar,
   ],
   exports: [
     ORDERS_REPOSITORY,

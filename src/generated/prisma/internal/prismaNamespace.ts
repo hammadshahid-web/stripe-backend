@@ -400,8 +400,11 @@ export const ModelName = {
   User: 'User',
   Seller: 'Seller',
   Product: 'Product',
+  ProductReport: 'ProductReport',
   Order: 'Order',
   ProcessedEvent: 'ProcessedEvent',
+  JobRunLog: 'JobRunLog',
+  AuditLog: 'AuditLog',
   Download: 'Download'
 } as const
 
@@ -418,7 +421,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "seller" | "product" | "order" | "processedEvent" | "download"
+    modelProps: "user" | "seller" | "product" | "productReport" | "order" | "processedEvent" | "jobRunLog" | "auditLog" | "download"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -644,6 +647,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ProductReport: {
+      payload: Prisma.$ProductReportPayload<ExtArgs>
+      fields: Prisma.ProductReportFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProductReportFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductReportPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProductReportFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductReportPayload>
+        }
+        findFirst: {
+          args: Prisma.ProductReportFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductReportPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProductReportFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductReportPayload>
+        }
+        findMany: {
+          args: Prisma.ProductReportFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductReportPayload>[]
+        }
+        create: {
+          args: Prisma.ProductReportCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductReportPayload>
+        }
+        createMany: {
+          args: Prisma.ProductReportCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProductReportCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductReportPayload>[]
+        }
+        delete: {
+          args: Prisma.ProductReportDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductReportPayload>
+        }
+        update: {
+          args: Prisma.ProductReportUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductReportPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProductReportDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProductReportUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProductReportUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductReportPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProductReportUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductReportPayload>
+        }
+        aggregate: {
+          args: Prisma.ProductReportAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProductReport>
+        }
+        groupBy: {
+          args: Prisma.ProductReportGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductReportGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProductReportCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductReportCountAggregateOutputType> | number
+        }
+      }
+    }
     Order: {
       payload: Prisma.$OrderPayload<ExtArgs>
       fields: Prisma.OrderFieldRefs
@@ -792,6 +869,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    JobRunLog: {
+      payload: Prisma.$JobRunLogPayload<ExtArgs>
+      fields: Prisma.JobRunLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.JobRunLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobRunLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.JobRunLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobRunLogPayload>
+        }
+        findFirst: {
+          args: Prisma.JobRunLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobRunLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.JobRunLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobRunLogPayload>
+        }
+        findMany: {
+          args: Prisma.JobRunLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobRunLogPayload>[]
+        }
+        create: {
+          args: Prisma.JobRunLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobRunLogPayload>
+        }
+        createMany: {
+          args: Prisma.JobRunLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.JobRunLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobRunLogPayload>[]
+        }
+        delete: {
+          args: Prisma.JobRunLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobRunLogPayload>
+        }
+        update: {
+          args: Prisma.JobRunLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobRunLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.JobRunLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.JobRunLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.JobRunLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobRunLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.JobRunLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JobRunLogPayload>
+        }
+        aggregate: {
+          args: Prisma.JobRunLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateJobRunLog>
+        }
+        groupBy: {
+          args: Prisma.JobRunLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.JobRunLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.JobRunLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.JobRunLogCountAggregateOutputType> | number
+        }
+      }
+    }
+    AuditLog: {
+      payload: Prisma.$AuditLogPayload<ExtArgs>
+      fields: Prisma.AuditLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AuditLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AuditLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>
+        }
+        findFirst: {
+          args: Prisma.AuditLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AuditLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>
+        }
+        findMany: {
+          args: Prisma.AuditLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>[]
+        }
+        create: {
+          args: Prisma.AuditLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>
+        }
+        createMany: {
+          args: Prisma.AuditLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AuditLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>[]
+        }
+        delete: {
+          args: Prisma.AuditLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>
+        }
+        update: {
+          args: Prisma.AuditLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.AuditLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AuditLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AuditLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.AuditLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>
+        }
+        aggregate: {
+          args: Prisma.AuditLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAuditLog>
+        }
+        groupBy: {
+          args: Prisma.AuditLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuditLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AuditLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AuditLogCountAggregateOutputType> | number
+        }
+      }
+    }
     Download: {
       payload: Prisma.$DownloadPayload<ExtArgs>
       fields: Prisma.DownloadFieldRefs
@@ -912,7 +1137,8 @@ export const UserScalarFieldEnum = {
   name: 'name',
   role: 'role',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -931,7 +1157,10 @@ export const SellerScalarFieldEnum = {
   disabledReason: 'disabledReason',
   lastSyncedAt: 'lastSyncedAt',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  isSuspended: 'isSuspended',
+  suspendedAt: 'suspendedAt',
+  suspensionReason: 'suspensionReason'
 } as const
 
 export type SellerScalarFieldEnum = (typeof SellerScalarFieldEnum)[keyof typeof SellerScalarFieldEnum]
@@ -961,6 +1190,24 @@ export const ProductScalarFieldEnum = {
 export type ProductScalarFieldEnum = (typeof ProductScalarFieldEnum)[keyof typeof ProductScalarFieldEnum]
 
 
+export const ProductReportScalarFieldEnum = {
+  id: 'id',
+  productId: 'productId',
+  reporterUserId: 'reporterUserId',
+  reason: 'reason',
+  details: 'details',
+  contactEmail: 'contactEmail',
+  status: 'status',
+  resolutionNote: 'resolutionNote',
+  resolvedById: 'resolvedById',
+  resolvedAt: 'resolvedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductReportScalarFieldEnum = (typeof ProductReportScalarFieldEnum)[keyof typeof ProductReportScalarFieldEnum]
+
+
 export const OrderScalarFieldEnum = {
   id: 'id',
   checkoutSessionId: 'checkoutSessionId',
@@ -978,6 +1225,7 @@ export const OrderScalarFieldEnum = {
   transferId: 'transferId',
   refundedAmount: 'refundedAmount',
   needsReview: 'needsReview',
+  recoveredByReconciliation: 'recoveredByReconciliation',
   reviewNote: 'reviewNote',
   reviewClearedById: 'reviewClearedById',
   reviewClearedAt: 'reviewClearedAt',
@@ -1005,6 +1253,36 @@ export const ProcessedEventScalarFieldEnum = {
 export type ProcessedEventScalarFieldEnum = (typeof ProcessedEventScalarFieldEnum)[keyof typeof ProcessedEventScalarFieldEnum]
 
 
+export const JobRunLogScalarFieldEnum = {
+  id: 'id',
+  jobName: 'jobName',
+  jobId: 'jobId',
+  status: 'status',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  durationMs: 'durationMs',
+  counts: 'counts',
+  error: 'error'
+} as const
+
+export type JobRunLogScalarFieldEnum = (typeof JobRunLogScalarFieldEnum)[keyof typeof JobRunLogScalarFieldEnum]
+
+
+export const AuditLogScalarFieldEnum = {
+  id: 'id',
+  actorUserId: 'actorUserId',
+  action: 'action',
+  entityType: 'entityType',
+  entityId: 'entityId',
+  metadata: 'metadata',
+  ip: 'ip',
+  dedupeKey: 'dedupeKey',
+  createdAt: 'createdAt'
+} as const
+
+export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
 export const DownloadScalarFieldEnum = {
   id: 'id',
   orderId: 'orderId',
@@ -1027,6 +1305,14 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
@@ -1041,6 +1327,15 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 
@@ -1155,6 +1450,34 @@ export type ListEnumProductStatusFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'ProductReportReason'
+ */
+export type EnumProductReportReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProductReportReason'>
+    
+
+
+/**
+ * Reference to a field of type 'ProductReportReason[]'
+ */
+export type ListEnumProductReportReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProductReportReason[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ProductReportStatus'
+ */
+export type EnumProductReportStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProductReportStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ProductReportStatus[]'
+ */
+export type ListEnumProductReportStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProductReportStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'OrderStatus'
  */
 export type EnumOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrderStatus'>
@@ -1165,6 +1488,20 @@ export type EnumOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pris
  * Reference to a field of type 'OrderStatus[]'
  */
 export type ListEnumOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrderStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 
@@ -1335,8 +1672,11 @@ export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   seller?: Prisma.SellerOmit
   product?: Prisma.ProductOmit
+  productReport?: Prisma.ProductReportOmit
   order?: Prisma.OrderOmit
   processedEvent?: Prisma.ProcessedEventOmit
+  jobRunLog?: Prisma.JobRunLogOmit
+  auditLog?: Prisma.AuditLogOmit
   download?: Prisma.DownloadOmit
 }
 

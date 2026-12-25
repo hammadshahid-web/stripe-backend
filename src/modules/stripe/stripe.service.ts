@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PinoLogger } from 'nestjs-pino';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import Stripe from 'stripe';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AppConfigService } from '../../config/configuration.js';
@@ -116,10 +116,20 @@ export class StripeService {
     requestIdempotencyKey: string,
   ): Promise<{ url: string }> {
     const product = await this.prisma.product.findFirst({
-      where: { id: productId, status: 'PUBLISHED' },
+      where: { id: productId },
       include: { seller: true },
     });
     if (!product)
+      throw new NotFoundException({
+        code: 'PRODUCT_NOT_FOUND',
+        message: 'Product is unavailable.',
+      });
+    if (product.seller.isSuspended)
+      throw new ConflictException({
+        code: 'SELLER_SUSPENDED',
+        message: 'This seller is temporarily unable to accept new orders.',
+      });
+    if (product.status !== 'PUBLISHED')
       throw new NotFoundException({
         code: 'PRODUCT_NOT_FOUND',
         message: 'Product is unavailable.',
@@ -222,16 +232,35 @@ export class StripeService {
         status: session.status,
         paymentStatus: session.payment_status,
         planId: isPlanId(planId) ? planId : null,
-        customerEmail:
+        customerEmail: this.maskEmail(
           session.customer_details?.email ?? session.customer_email ?? null,
+        ),
       };
     } catch (error: unknown) {
       this.logger.error(
-        { ...this.errorSummary(error), sessionId },
+        {
+          ...this.errorSummary(error),
+          sessionIdHash: createHash('sha256')
+            .update(sessionId)
+            .digest('hex')
+            .slice(0, 12),
+        },
         'Stripe Checkout Session retrieval failed',
       );
       throw new BadGatewayException('Unable to retrieve checkout status.');
     }
+  }
+
+  async listCheckoutSessions(input: {
+    createdAfter: number;
+    startingAfter?: string;
+  }) {
+    const stripe = this.requireStripe();
+    return stripe.checkout.sessions.list({
+      created: { gte: input.createdAfter },
+      limit: 100,
+      ...(input.startingAfter ? { starting_after: input.startingAfter } : {}),
+    });
   }
 
   private maskEmail(email: string | null): string | null {
@@ -252,6 +281,7 @@ export class StripeService {
         rawBody,
         signature,
         this.webhookSecret,
+        this.appConfig.stripe.webhookToleranceSeconds,
       );
     } catch {
       this.logger.warn('Stripe webhook signature verification failed');

@@ -59,6 +59,11 @@ export class AdminOrdersController {
     return this.orders.adminOrders(query);
   }
 
+  @Get('anomalies')
+  anomalies(@Query() query: PaginationDto) {
+    return this.orders.anomalies(query.page, query.pageSize);
+  }
+
   @Post(':id/refund')
   refund(
     @CurrentUser() admin: AuthenticatedUser,

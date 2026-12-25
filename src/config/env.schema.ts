@@ -21,6 +21,31 @@ export const envSchema = z
       .enum(['development', 'production', 'test'])
       .default('development'),
     PORT: z.coerce.number().int().min(1).max(65_535).default(3001),
+    TRUST_PROXY: z
+      .string()
+      .trim()
+      .default('false')
+      .transform((value) => {
+        if (value === 'true') return true as const;
+        if (value === 'false' || value === '') return false as const;
+        if (/^\d+$/.test(value)) return Number(value);
+        return value
+          .split(',')
+          .map((item) => item.trim())
+          .filter(Boolean);
+      }),
+    REQUEST_TIMEOUT_MS: z.coerce
+      .number()
+      .int()
+      .min(10_000)
+      .max(600_000)
+      .default(120_000),
+    STRIPE_WEBHOOK_TOLERANCE_SECONDS: z.coerce
+      .number()
+      .int()
+      .min(30)
+      .max(900)
+      .default(300),
     FRONTEND_URL: z.string().url().default('http://localhost:3000'),
     STRIPE_SECRET_KEY: z.string().trim().min(1).startsWith('sk_').optional(),
     STRIPE_WEBHOOK_SECRET: z
@@ -78,6 +103,40 @@ export const envSchema = z
       .transform((value) =>
         value === undefined ? undefined : value === 'true',
       ),
+    JOBS_ENABLED: z
+      .enum(['true', 'false'])
+      .default('true')
+      .transform((v) => v === 'true'),
+    RECONCILIATION_LOOKBACK_DAYS: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(90)
+      .default(7),
+    UPLOAD_ORPHAN_TTL_HOURS: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(8760)
+      .default(24),
+    RUN_JOBS_IN_API_PROCESS: z
+      .enum(['true', 'false'])
+      .default('true')
+      .transform((v) => v === 'true'),
+    CLEANUP_ORPHAN_UPLOADS_DRY_RUN: z
+      .enum(['true', 'false'])
+      .default('true')
+      .transform((v) => v === 'true'),
+    CLAMAV_ENABLED: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
+    CLAMAV_HOST: z.string().trim().min(1).default('127.0.0.1'),
+    CLAMAV_PORT: z.coerce.number().int().min(1).max(65_535).default(3310),
+    CLAMAV_FAIL_CLOSED: z
+      .enum(['true', 'false'])
+      .default('true')
+      .transform((v) => v === 'true'),
   })
   .superRefine((environment, context) => {
     if (environment.RESEND_API_KEY && !environment.EMAIL_FROM) {

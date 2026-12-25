@@ -61,15 +61,15 @@ function service(options?: {
         .mockResolvedValue({ id: 're_test', status: 'pending', amount: 500 }),
     },
   };
-  const pino = { info: vi.fn() };
+  const audit = { record: vi.fn().mockResolvedValue(undefined) };
   const instance = new OrdersOperationsService(
     prisma as never,
     { clerk: { adminEmails: [] } } as never,
     { send: vi.fn() } as never,
-    pino as never,
     stripe as never,
+    audit as never,
   );
-  return { instance, prisma, stripe, pino };
+  return { instance, prisma, stripe, audit };
 }
 
 const order = (overrides: Record<string, unknown> = {}) => ({
@@ -149,7 +149,7 @@ describe('OrdersOperationsService', () => {
   });
 
   it('creates full and partial refunds with proportional destination-charge reversals and stable idempotency', async () => {
-    const { instance, stripe, pino } = service({ orders: [order()] });
+    const { instance, stripe, audit } = service({ orders: [order()] });
     await instance.refund('order_1', admin, { reason: 'Full customer refund' });
     await instance.refund('order_1', admin, {
       amountInCents: 500,
@@ -171,7 +171,7 @@ describe('OrdersOperationsService', () => {
     expect(calls[1]?.[1]?.idempotencyKey).not.toBe(
       calls[0]?.[1]?.idempotencyKey,
     );
-    expect(pino.info).toHaveBeenCalledTimes(2);
+    expect(audit.record).toHaveBeenCalledTimes(2);
   });
 
   it('keeps refund idempotency stable for a retried identical request', async () => {
@@ -191,7 +191,7 @@ describe('OrdersOperationsService', () => {
   });
 
   it('clears review with an audit note and admin identity', async () => {
-    const { instance, prisma, pino } = service({
+    const { instance, prisma, audit } = service({
       orders: [order({ needsReview: true })],
     });
     await instance.clearReview(
@@ -208,6 +208,8 @@ describe('OrdersOperationsService', () => {
         }),
       }),
     );
-    expect(pino.info).toHaveBeenCalled();
+    expect(audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'order.review_cleared' }),
+    );
   });
 });
