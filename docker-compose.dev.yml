@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: launchkit
+      POSTGRES_PASSWORD: launchkit
+      POSTGRES_DB: launchkit
+    ports:
+      - '127.0.0.1:${POSTGRES_PORT:-5433}:5432'
+    volumes:
+      - launchkit_dev_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U launchkit -d launchkit']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.58
+    profiles: [storage]
+    command: ['mini', '-dir=/data', '-s3.allowedOrigins=http://localhost:3000']
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-local-access-key}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-local-secret-key-change-me}
+    ports:
+      - '127.0.0.1:8333:8333'
+      - '127.0.0.1:8888:8888'
+    volumes:
+      - launchkit_dev_seaweedfs:/data
+  mailpit:
+    image: axllent/mailpit:v1.29
+    profiles: [mail]
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
+
+volumes:
+  launchkit_dev_postgres:
+  launchkit_dev_seaweedfs:

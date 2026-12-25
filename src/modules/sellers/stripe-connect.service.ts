@@ -74,6 +74,14 @@ export class StripeConnectService {
     email: string,
     country: string,
   ): Promise<string> {
+    if (this.config.app?.e2eMode) {
+      let accountId = seller.stripeAccountId;
+      if (!accountId) {
+        accountId = `acct_e2e_${seller.id}`;
+        await this.sellers.attachStripeAccount(seller.id, accountId, country);
+      }
+      return `${this.frontendUrl}/e2e-test/connect/onboarding?account=${encodeURIComponent(accountId)}`;
+    }
     const stripe = this.client();
     let accountId = seller.stripeAccountId;
     if (!accountId) {
@@ -150,6 +158,9 @@ export class StripeConnectService {
   }
 
   async createDashboardLink(seller: Seller): Promise<string> {
+    if (this.config.app?.e2eMode) {
+      return `${this.frontendUrl}/e2e-test/connect/dashboard?account=${encodeURIComponent(seller.stripeAccountId ?? 'unlinked')}`;
+    }
     if (!seller.stripeAccountId) {
       throw new ConflictException(
         'Complete Stripe onboarding before opening the dashboard.',
@@ -171,6 +182,7 @@ export class StripeConnectService {
   }
 
   async syncSeller(seller: Seller): Promise<Seller> {
+    if (this.config.app?.e2eMode) return seller;
     if (!seller.stripeAccountId) return seller;
     const account = await this.client().v2.core.accounts.retrieve(
       seller.stripeAccountId,

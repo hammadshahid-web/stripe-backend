@@ -8,6 +8,7 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.spec.ts'],
+    exclude: ['node_modules/**', 'e2e/**'],
     env: { NODE_ENV: 'test', LOG_LEVEL: 'silent' },
   },
 });

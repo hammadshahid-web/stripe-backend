@@ -230,18 +230,18 @@ describe('Seller onboarding routes (e2e)', () => {
     await request(app.getHttpServer())
       .post('/stripe/webhook/connect')
       .set('stripe-signature', 'bad')
-      .send('{}')
+      .send({})
       .expect(400);
 
     await request(app.getHttpServer())
       .post('/stripe/webhook/connect')
       .set('stripe-signature', 'good')
-      .send('{}')
+      .send({})
       .expect(200);
     await request(app.getHttpServer())
       .post('/stripe/webhook/connect')
       .set('stripe-signature', 'good')
-      .send('{}')
+      .send({})
       .expect(200);
     expect(retrieveAccount).toHaveBeenCalledTimes(1);
     expect(sellerRows.get(user.id)).toMatchObject({
@@ -258,7 +258,7 @@ describe('Seller onboarding routes (e2e)', () => {
     await request(app.getHttpServer())
       .post('/stripe/webhook/connect')
       .set('stripe-signature', 'good')
-      .send('{}')
+      .send({})
       .expect(200);
     expect(retrieveAccount).toHaveBeenCalledTimes(1);
   });

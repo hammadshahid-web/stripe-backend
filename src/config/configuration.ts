@@ -5,6 +5,7 @@ import type { Environment } from './env.schema.js';
 export interface AppConfiguration {
   app: {
     nodeEnv: Environment['NODE_ENV'];
+    e2eMode: Environment['E2E_MODE'];
     port: number;
     trustProxy: Environment['TRUST_PROXY'];
     requestTimeoutMs: number;
@@ -86,6 +87,7 @@ export function createConfiguration(
   return {
     app: {
       nodeEnv: environment.NODE_ENV,
+      e2eMode: environment.E2E_MODE,
       port: environment.PORT,
       trustProxy: environment.TRUST_PROXY,
       requestTimeoutMs: environment.REQUEST_TIMEOUT_MS,
@@ -160,6 +162,7 @@ export class AppConfigService {
   constructor(configService: ConfigService<Environment, true>) {
     this.values = createConfiguration({
       NODE_ENV: configService.getOrThrow('NODE_ENV', { infer: true }),
+      E2E_MODE: configService.getOrThrow('E2E_MODE', { infer: true }),
       PORT: configService.getOrThrow('PORT', { infer: true }),
       TRUST_PROXY: configService.getOrThrow('TRUST_PROXY', { infer: true }),
       REQUEST_TIMEOUT_MS: configService.getOrThrow('REQUEST_TIMEOUT_MS', {

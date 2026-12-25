@@ -20,6 +20,10 @@ export const envSchema = z
     NODE_ENV: z
       .enum(['development', 'production', 'test'])
       .default('development'),
+    E2E_MODE: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
     PORT: z.coerce.number().int().min(1).max(65_535).default(3001),
     TRUST_PROXY: z
       .string()
@@ -139,6 +143,13 @@ export const envSchema = z
       .transform((v) => v === 'true'),
   })
   .superRefine((environment, context) => {
+    if (environment.E2E_MODE && environment.NODE_ENV === 'production') {
+      context.addIssue({
+        code: 'custom',
+        path: ['E2E_MODE'],
+        message: 'must be disabled when NODE_ENV=production',
+      });
+    }
     if (environment.RESEND_API_KEY && !environment.EMAIL_FROM) {
       context.addIssue({
         code: 'custom',
