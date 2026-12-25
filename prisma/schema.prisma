@@ -50,6 +50,8 @@ enum ProductReportReason {
   SCAM
   PROHIBITED
   OTHER
+
+  @@map("product_report_reason")
 }
 
 enum ProductReportStatus {
@@ -57,6 +59,8 @@ enum ProductReportStatus {
   REVIEWED
   ACTIONED
   DISMISSED
+
+  @@map("product_report_status")
 }
 
 // Clerk identity linked to our database-backed application profile and role.
