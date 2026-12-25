@@ -44,6 +44,7 @@ describe('StripeService', () => {
       stripe,
       config,
       {
+        stripe: { webhookToleranceSeconds: 300 },
         marketplace: {
           enableLegacyPlanCheckout: true,
           platformFeePercent: 15,
@@ -75,10 +76,12 @@ describe('StripeService', () => {
       currency: 'usd',
       priceInCents: 2_000,
       sellerId: 'seller_1',
+      status: 'PUBLISHED',
       seller: {
         userId: 'seller_user',
         stripeAccountId: 'acct_test_1',
         chargesEnabled: true,
+        isSuspended: false,
       },
     });
   });
@@ -128,7 +131,7 @@ describe('StripeService', () => {
       status: 'complete',
       paymentStatus: 'paid',
       planId: 'pro',
-      customerEmail: 'customer@example.com',
+      customerEmail: 'c***@example.com',
     });
   });
 
@@ -142,6 +145,23 @@ describe('StripeService', () => {
     expect(logError).toHaveBeenCalled();
   });
 
+  it('passes the configured timestamp tolerance to Stripe webhook verification', () => {
+    const rawBody = Buffer.from('{"id":"evt_old"}');
+    constructEvent.mockReturnValueOnce({
+      id: 'evt_old',
+      type: 'checkout.session.completed',
+    });
+    expect(service.constructWebhookEvent(rawBody, 'sig')).toMatchObject({
+      id: 'evt_old',
+    });
+    expect(constructEvent).toHaveBeenCalledWith(
+      rawBody,
+      'sig',
+      'whsec_unit_test',
+      300,
+    );
+  });
+
   it('builds a marketplace destination charge only from database product values', async () => {
     await expect(
       service.createMarketplaceCheckout('product_1', undefined, 'key_1'),
@@ -149,7 +169,7 @@ describe('StripeService', () => {
       url: 'https://checkout.stripe.com/c/pay/cs_test_session',
     });
     expect(findProduct).toHaveBeenCalledWith({
-      where: { id: 'product_1', status: 'PUBLISHED' },
+      where: { id: 'product_1' },
       include: { seller: true },
     });
     const [params, options] = createSession.mock.calls.at(-1) as [
@@ -196,13 +216,20 @@ describe('StripeService', () => {
       service.createMarketplaceCheckout('missing', undefined, 'key_2'),
     ).rejects.toBeInstanceOf(NotFoundException);
     findProduct.mockResolvedValueOnce({
-      seller: { chargesEnabled: false, stripeAccountId: 'acct_test_1' },
+      status: 'PUBLISHED',
+      seller: {
+        chargesEnabled: false,
+        stripeAccountId: 'acct_test_1',
+        isSuspended: false,
+      },
     });
     await expect(
       service.createMarketplaceCheckout('pending', undefined, 'key_3'),
     ).rejects.toBeInstanceOf(ConflictException);
     findProduct.mockResolvedValueOnce({
+      status: 'PUBLISHED',
       seller: {
+        isSuspended: false,
         userId: 'buyer_1',
         chargesEnabled: true,
         stripeAccountId: 'acct_test_1',
@@ -215,6 +242,17 @@ describe('StripeService', () => {
         'key_4',
       ),
     ).rejects.toBeInstanceOf(BadRequestException);
+    expect(createSession).not.toHaveBeenCalled();
+  });
+
+  it('returns 409 for suspended sellers even after their listing is unpublished', async () => {
+    findProduct.mockResolvedValueOnce({
+      status: 'DRAFT',
+      seller: { isSuspended: true },
+    });
+    await expect(
+      service.createMarketplaceCheckout('suspended', undefined, 'key_5'),
+    ).rejects.toBeInstanceOf(ConflictException);
     expect(createSession).not.toHaveBeenCalled();
   });
 });

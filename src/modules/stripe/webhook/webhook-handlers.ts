@@ -82,7 +82,14 @@ export class WebhookHandlers {
         await this.repository.releaseEvent(event.id);
       } catch (releaseError: unknown) {
         this.logger.error(
-          { err: releaseError, eventId: event.id, eventType: event.type },
+          {
+            errorType:
+              releaseError instanceof Error
+                ? releaseError.name
+                : 'UnknownError',
+            eventId: event.id,
+            eventType: event.type,
+          },
           'Failed to release Stripe event claim after handler error',
         );
       }

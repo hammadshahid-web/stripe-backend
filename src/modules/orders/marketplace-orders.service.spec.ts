@@ -172,3 +172,81 @@ describe('marketplace dispute transitions', () => {
     expect(tx.order.update).not.toHaveBeenCalled();
   });
 });
+
+describe('marketplace delivery job attempts', () => {
+  function service(deliveryError: Error) {
+    const order = {
+      id: 'order_delivery',
+      checkoutSessionId: 'cs_test_delivery',
+      deliveredAt: null,
+      status: 'PAID',
+      needsReview: false,
+      customerEmail: 'buyer@example.test',
+      productTitle: 'Test file',
+      priceInCents: 5000,
+      amountTotal: 5000,
+      currency: 'usd',
+      product: { fileKey: 'files/test/file.zip', fileName: 'file.zip' },
+      downloads: [{ maxDownloads: 5 }],
+    };
+    const prisma = {
+      order: {
+        findUnique: vi.fn().mockResolvedValue(order),
+        updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+      },
+    };
+    const delivery = {
+      createToken: vi
+        .fn()
+        .mockReturnValue({ raw: 'a'.repeat(43), hash: 'hash' }),
+      deliverMarketplace: vi.fn().mockRejectedValue(deliveryError),
+    };
+    const logger = { error: vi.fn(), warn: vi.fn() };
+    const instance = new MarketplaceOrdersService(
+      prisma as never,
+      {
+        marketplace: { downloadLinkTtlHours: 168, downloadMaxCount: 5 },
+      } as never,
+      delivery as never,
+      logger as never,
+      {} as never,
+    );
+    return { instance, prisma, delivery, logger };
+  }
+
+  it('leaves transient delivery failures retryable before the eighth retry', async () => {
+    const { instance, prisma } = service(
+      new Error('mail provider unavailable'),
+    );
+    await expect(instance.deliverOrder('order_delivery', 7)).rejects.toThrow(
+      'mail provider unavailable',
+    );
+    expect(prisma.order.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: { deliveryClaimId: null, deliveryClaimedAt: null },
+      }),
+    );
+  });
+
+  it('marks the order for review when delivery retries are exhausted', async () => {
+    const { instance, prisma, logger } = service(
+      new Error('mail provider unavailable'),
+    );
+    await expect(instance.deliverOrder('order_delivery', 8)).rejects.toThrow(
+      'mail provider unavailable',
+    );
+    expect(prisma.order.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: {
+          deliveryClaimId: null,
+          deliveryClaimedAt: null,
+          needsReview: true,
+        },
+      }),
+    );
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.objectContaining({ orderId: 'order_delivery' }),
+      expect.stringContaining('retries exhausted'),
+    );
+  });
+});

@@ -33,6 +33,11 @@ export type Seller = Prisma.SellerModel
  */
 export type Product = Prisma.ProductModel
 /**
+ * Model ProductReport
+ * 
+ */
+export type ProductReport = Prisma.ProductReportModel
+/**
  * Model Order
  * 
  */
@@ -42,6 +47,16 @@ export type Order = Prisma.OrderModel
  * 
  */
 export type ProcessedEvent = Prisma.ProcessedEventModel
+/**
+ * Model JobRunLog
+ * 
+ */
+export type JobRunLog = Prisma.JobRunLogModel
+/**
+ * Model AuditLog
+ * 
+ */
+export type AuditLog = Prisma.AuditLogModel
 /**
  * Model Download
  * 

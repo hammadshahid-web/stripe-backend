@@ -44,17 +44,33 @@ enum OrderStatus {
   @@map("order_status")
 }
 
+enum ProductReportReason {
+  COPYRIGHT
+  MALWARE
+  SCAM
+  PROHIBITED
+  OTHER
+}
+
+enum ProductReportStatus {
+  OPEN
+  REVIEWED
+  ACTIONED
+  DISMISSED
+}
+
 // Clerk identity linked to our database-backed application profile and role.
 model User {
-  id          String   @id @default(cuid()) @map("id")
-  clerkId     String?  @unique @map("clerk_id")
-  email       String   @unique
+  id          String    @id @default(cuid()) @map("id")
+  clerkId     String?   @unique @map("clerk_id")
+  email       String    @unique
   name        String?
-  role        UserRole @default(BUYER)
+  role        UserRole  @default(BUYER)
   seller      Seller?
-  buyerOrders Order[]  @relation("BuyerOrders")
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  buyerOrders Order[]   @relation("BuyerOrders")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
 
   @@map("users")
 }
@@ -75,32 +91,36 @@ model Seller {
   products         Product[]
   createdAt        DateTime         @default(now()) @map("created_at")
   updatedAt        DateTime         @updatedAt @map("updated_at")
+  isSuspended      Boolean          @default(false) @map("is_suspended")
+  suspendedAt      DateTime?        @map("suspended_at")
+  suspensionReason String?          @map("suspension_reason")
   orders           Order[]
 
   @@map("sellers")
 }
 
 model Product {
-  id              String        @id @default(cuid())
-  sellerId        String        @map("seller_id")
-  seller          Seller        @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  id              String          @id @default(cuid())
+  sellerId        String          @map("seller_id")
+  seller          Seller          @relation(fields: [sellerId], references: [id], onDelete: Cascade)
   title           String
-  slug            String        @unique
+  slug            String          @unique
   description     String
-  priceInCents    Int           @map("price_in_cents")
-  currency        String        @default("usd")
-  fileKey         String?       @map("file_key")
-  coverImageKey   String?       @map("cover_image_key")
-  fileName        String?       @map("file_name")
-  fileSize        BigInt?       @map("file_size")
-  fileContentType String?       @map("file_content_type")
-  fileUploadedAt  DateTime?     @map("file_uploaded_at")
-  rejectionReason String?       @map("rejection_reason")
-  publishedAt     DateTime?     @map("published_at")
-  status          ProductStatus @default(DRAFT)
+  priceInCents    Int             @map("price_in_cents")
+  currency        String          @default("usd")
+  fileKey         String?         @map("file_key")
+  coverImageKey   String?         @map("cover_image_key")
+  fileName        String?         @map("file_name")
+  fileSize        BigInt?         @map("file_size")
+  fileContentType String?         @map("file_content_type")
+  fileUploadedAt  DateTime?       @map("file_uploaded_at")
+  rejectionReason String?         @map("rejection_reason")
+  publishedAt     DateTime?       @map("published_at")
+  status          ProductStatus   @default(DRAFT)
   orders          Order[]
-  createdAt       DateTime      @default(now()) @map("created_at")
-  updatedAt       DateTime      @updatedAt @map("updated_at")
+  reports         ProductReport[]
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
 
   @@index([sellerId], name: "products_seller_id_idx")
   @@index([sellerId, status], name: "products_seller_status_idx")
@@ -108,38 +128,59 @@ model Product {
   @@map("products")
 }
 
+model ProductReport {
+  id             String              @id @default(cuid())
+  productId      String              @map("product_id")
+  product        Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  reporterUserId String?             @map("reporter_user_id")
+  reason         ProductReportReason
+  details        String?
+  contactEmail   String?             @map("contact_email")
+  status         ProductReportStatus @default(OPEN)
+  resolutionNote String?             @map("resolution_note")
+  resolvedById   String?             @map("resolved_by_id")
+  resolvedAt     DateTime?           @map("resolved_at")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+
+  @@index([status, createdAt], name: "product_reports_status_created_idx")
+  @@index([productId, createdAt], name: "product_reports_product_created_idx")
+  @@map("product_reports")
+}
+
 model Order {
-  id                String      @id @default(cuid())
-  checkoutSessionId String      @unique @map("checkout_session_id")
-  paymentIntentId   String?     @map("payment_intent_id")
-  planId            String?     @map("plan_id")
-  productId         String?     @map("product_id")
-  product           Product?    @relation(fields: [productId], references: [id], onDelete: SetNull)
-  sellerId          String?     @map("seller_id")
-  seller            Seller?     @relation(fields: [sellerId], references: [id], onDelete: SetNull)
-  customerEmail     String?     @map("customer_email")
-  buyerUserId       String?     @map("buyer_user_id")
-  buyer             User?       @relation("BuyerOrders", fields: [buyerUserId], references: [id], onDelete: SetNull)
-  productTitle      String?     @map("product_title")
-  priceInCents      Int?        @map("price_in_cents")
-  amountTotal       Int         @map("amount_total")
-  platformFee       Int?        @map("platform_fee")
-  sellerAmount      Int?        @map("seller_amount")
-  transferId        String?     @map("transfer_id")
-  refundedAmount    Int         @default(0) @map("refunded_amount")
-  needsReview       Boolean     @default(false) @map("needs_review")
-  reviewNote        String?     @map("review_note")
-  reviewClearedById String?     @map("review_cleared_by_id")
-  reviewClearedAt   DateTime?   @map("review_cleared_at")
-  disputeStatus     String?     @map("dispute_status")
-  currency          String      @default("usd")
-  status            OrderStatus
-  deliveredAt       DateTime?   @map("delivered_at")
-  deliveryClaimId   String?     @map("delivery_claim_id")
-  deliveryClaimedAt DateTime?   @map("delivery_claimed_at")
-  downloads         Download[]
-  createdAt         DateTime    @default(now()) @map("created_at")
-  updatedAt         DateTime    @updatedAt @map("updated_at")
+  id                        String      @id @default(cuid())
+  checkoutSessionId         String      @unique @map("checkout_session_id")
+  paymentIntentId           String?     @map("payment_intent_id")
+  planId                    String?     @map("plan_id")
+  productId                 String?     @map("product_id")
+  product                   Product?    @relation(fields: [productId], references: [id], onDelete: SetNull)
+  sellerId                  String?     @map("seller_id")
+  seller                    Seller?     @relation(fields: [sellerId], references: [id], onDelete: SetNull)
+  customerEmail             String?     @map("customer_email")
+  buyerUserId               String?     @map("buyer_user_id")
+  buyer                     User?       @relation("BuyerOrders", fields: [buyerUserId], references: [id], onDelete: SetNull)
+  productTitle              String?     @map("product_title")
+  priceInCents              Int?        @map("price_in_cents")
+  amountTotal               Int         @map("amount_total")
+  platformFee               Int?        @map("platform_fee")
+  sellerAmount              Int?        @map("seller_amount")
+  transferId                String?     @map("transfer_id")
+  refundedAmount            Int         @default(0) @map("refunded_amount")
+  needsReview               Boolean     @default(false) @map("needs_review")
+  recoveredByReconciliation Boolean     @default(false) @map("recovered_by_reconciliation")
+  reviewNote                String?     @map("review_note")
+  reviewClearedById         String?     @map("review_cleared_by_id")
+  reviewClearedAt           DateTime?   @map("review_cleared_at")
+  disputeStatus             String?     @map("dispute_status")
+  currency                  String      @default("usd")
+  status                    OrderStatus
+  deliveredAt               DateTime?   @map("delivered_at")
+  deliveryClaimId           String?     @map("delivery_claim_id")
+  deliveryClaimedAt         DateTime?   @map("delivery_claimed_at")
+  downloads                 Download[]
+  createdAt                 DateTime    @default(now()) @map("created_at")
+  updatedAt                 DateTime    @updatedAt @map("updated_at")
 
   @@index([paymentIntentId], name: "orders_payment_intent_id_idx")
   @@index([productId], name: "orders_product_id_idx")
@@ -160,6 +201,40 @@ model ProcessedEvent {
 
   @@index([type], name: "processed_events_type_idx")
   @@map("processed_events")
+}
+
+model JobRunLog {
+  id         String    @id @default(cuid())
+  jobName    String    @map("job_name")
+  jobId      String?   @map("job_id")
+  status     String
+  startedAt  DateTime  @default(now()) @map("started_at")
+  finishedAt DateTime? @map("finished_at")
+  durationMs Int?      @map("duration_ms")
+  counts     Json?
+  error      String?
+
+  @@index([jobName, startedAt], name: "job_run_logs_name_started_idx")
+  @@index([status, startedAt], name: "job_run_logs_status_started_idx")
+  @@map("job_run_logs")
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorUserId String?  @map("actor_user_id")
+  action      String
+  entityType  String   @map("entity_type")
+  entityId    String   @map("entity_id")
+  metadata    Json?
+  ip          String?
+  dedupeKey   String?  @unique @map("dedupe_key")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt], name: "audit_logs_created_idx")
+  @@index([actorUserId, createdAt], name: "audit_logs_actor_created_idx")
+  @@index([action, createdAt], name: "audit_logs_action_created_idx")
+  @@index([entityType, entityId, createdAt], name: "audit_logs_entity_created_idx")
+  @@map("audit_logs")
 }
 
 // Not used yet. Implemented in a later task.

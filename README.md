@@ -40,6 +40,11 @@ Run the API with `npm run start:dev`. It listens on port 3001 by default; Swagge
 | `DATABASE_URL`                    | required (except `NODE_ENV=test`) | PostgreSQL connection string. In tests, `DATABASE_URL_TEST` is used when present.                                                                              |
 | `DATABASE_URL_TEST`               | unset                             | Optional test database URL. Required to run Prisma integration tests.                                                                                          |
 | `DIRECT_URL`                      | unset                             | Optional direct (non-pooled) PostgreSQL URL for Prisma Migrate. Set this when `DATABASE_URL` points to a pooled runtime endpoint (for example Neon `-pooler`). |
+| `JOBS_ENABLED`                    | `true`                            | Start the PostgreSQL-backed pg-boss job service. Requires `DIRECT_URL`.                                                                                        |
+| `RECONCILIATION_LOOKBACK_DAYS`    | `7`                               | Lookback window for checkout and refund reconciliation.                                                                                                        |
+| `UPLOAD_ORPHAN_TTL_HOURS`         | `24`                              | Minimum age before an unreferenced upload becomes a cleanup candidate.                                                                                         |
+| `RUN_JOBS_IN_API_PROCESS`         | `true`                            | Run queue workers/schedules inside API; set false when using a separate `npm run worker` process.                                                              |
+| `CLEANUP_ORPHAN_UPLOADS_DRY_RUN`  | `true`                            | Report orphan upload candidates without deleting them until set false.                                                                                         |
 | `OBSERVE_APP_KEY`                 | unset                             | Optional NestJS Observe application key                                                                                                                        |
 | `OBSERVE_APP_SECRET`              | unset                             | Optional NestJS Observe application secret                                                                                                                     |
 
@@ -206,7 +211,7 @@ buyer -> POST /checkout {productId}
 
 The platform fee is `min(price, max(PLATFORM_FEE_MIN_CENTS, round(price × PLATFORM_FEE_PERCENT / 100)))`; seller amount is price minus fee. For a $20.00 product with defaults of 15% and 50 cents, the platform keeps $3.00 and the destination account receives $17.00 before Stripe processing fees. Fees are capped at the full price.
 
-`/stripe/webhook` handles `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `payment_intent.payment_failed`, `charge.refunded`, `charge.dispute.created`, and `charge.dispute.closed`, plus the existing Connect snapshot account update. Stripe signature verification is required. Full refunds revoke the link; partial refunds and disputes make downloads unavailable. Delivery failures return 500 so Stripe retries; the database stores only SHA-256 token hashes.
+`/stripe/webhook` handles `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `payment_intent.payment_failed`, `charge.refunded`, `charge.dispute.created`, and `charge.dispute.closed`, plus the existing Connect snapshot account update. Stripe signature verification is required. Full refunds revoke the link; partial refunds and disputes make downloads unavailable. The webhook transaction now creates the order/download and enqueues delivery atomically; the worker owns email retries. The database stores only SHA-256 token hashes.
 
 When issuing a platform refund for a destination charge, set Stripe's `reverse_transfer=true` and `refund_application_fee=true` so the seller transfer is reversed and the platform fee is returned proportionally. The payment webhook records Stripe's refund result; this backend does not expose a refund-initiation API.
 
@@ -233,6 +238,7 @@ The listener destinations must stay separate because Stripe does not mix snapsho
 - `npm run start:dev` - watch mode
 - `npm run build` - generate Prisma Client and compile the application
 - `npm run start:prod` - run `dist/main.js`
+- `npm run worker` - run the same Nest job handlers in a standalone process (run `npm run build` first)
 - `npm run lint` / `npm run format` / `npm run typecheck` - code quality checks
 - `npm test` - Vitest unit/integration tests (`*.spec.ts`; Prisma integration tests skip unless `DATABASE_URL_TEST` is set)
 - `npm run test:e2e` - Vitest HTTP integration tests
@@ -267,12 +273,43 @@ The integration suite applies migrations to `DATABASE_URL_TEST` and covers order
 - `src/modules/stripe/` - Marketplace and legacy Checkout Sessions, fee calculation, webhook verification/handlers, and display-safe session lookup.
 - `src/modules/orders/` - legacy order repository and atomic marketplace webhook fulfillment.
 - `src/modules/downloads/` - token redemption, atomic limits, private signed downloads, and link resend.
+- `src/modules/jobs/` - pg-boss lifecycle, handler registry, schedules, reconciliation/cleanup jobs, admin status and manual trigger endpoints.
 - `src/modules/email/` - Resend integration and the development-only email fallback.
 - `src/app.module.ts`, `src/main.ts` - root module and HTTP bootstrap.
 - `prisma/` - Prisma schema and migrations.
 - `test/` - end-to-end HTTP tests and test support.
 
 Run all tests with `npm test` and `npm run test:e2e`.
+
+## Background jobs and reliability
+
+The queue uses **pg-boss 12.x** in PostgreSQL, not Redis. Jobs share the existing database and use a separate `pgboss` schema. Set `DIRECT_URL` to a direct, non-pooler PostgreSQL connection; pg-boss needs a stable PostgreSQL session. `JOBS_ENABLED=true` is the default. `RUN_JOBS_IN_API_PROCESS=true` runs workers/schedules in the API process; set it to `false` and run `npm run worker` in a separate process to split web traffic from job execution. At least one worker process must remain running for scheduled work.
+
+Order fulfillment uses pg-boss's Prisma transaction adapter: the verified Stripe webhook commits its order, download record, and `deliver-order` job together. Email delivery is outside the webhook request. Jobs are at-least-once, handlers use database idempotency/claims, and retries use exponential backoff. Delivery gets eight retries. Exhaustion marks the order `needsReview`, writes an error log, and sends the job to its dead-letter queue; inspect the order and provider configuration before redriving it.
+
+| Job                           | Schedule           | Purpose                                                                               |
+| ----------------------------- | ------------------ | ------------------------------------------------------------------------------------- |
+| `deliver-order`               | On enqueue         | Create a fresh private download token and send buyer email; retry up to eight times   |
+| `reconcile-checkout-sessions` | Every 15 minutes   | Find paid Stripe Checkout sessions without an order and run normal fulfillment        |
+| `reconcile-pending-orders`    | Hourly             | Re-enqueue paid orders undelivered for at least 30 minutes                            |
+| `sync-sellers`                | Every 6 hours      | Refresh pending/restricted or stale Stripe Connect accounts, with a per-account delay |
+| `reconcile-refunds`           | Daily at 02:00 UTC | Compare recent Stripe charges with stored refund totals                               |
+| `cleanup-orphan-uploads`      | Hourly             | List old unreferenced `files/` and `covers/` storage objects                          |
+| `cleanup-downloads`           | Daily at 03:00 UTC | Delete download records expired for over 90 days                                      |
+| `cleanup-processed-events`    | Daily at 03:30 UTC | Delete Stripe processed-event records older than 60 days                              |
+
+`CLEANUP_ORPHAN_UPLOADS_DRY_RUN=true` is the conservative default: the job lists and counts candidates but deletes none. Set it to `false` only after reviewing candidate counts. `UPLOAD_ORPHAN_TTL_HOURS` defaults to 24. Draft product deletion is intentionally not scheduled.
+
+Admins can inspect `GET /admin/jobs/status` for queue counts, dead-letter totals and latest run summaries. `POST /admin/jobs/:name/run` manually queues only allowlisted reconciliation jobs; it is admin-only, rate limited and audit logged. `GET /admin/orders/anomalies` lists review-held orders, paid-undelivered orders and orders recovered by reconciliation. Each handler records a `JobRunLog` summary with duration, outcome, counts and a safe error type; it never writes customer emails or download tokens to logs.
+
+### Runbook: an order was paid but nothing arrived
+
+1. Check `GET /admin/orders/anomalies` for the order and `needsReview` reason/state. Confirm `GET /admin/jobs/status` says the queue is connected and inspect the delivery queue/dead-letter counts and latest `deliver-order` run.
+2. Confirm Stripe `checkout.session.completed` reached `/stripe/webhook` with HTTP 200, or wait for the 15-minute session reconciliation. If needed, manually trigger `reconcile-checkout-sessions` as admin.
+3. Check `RESEND_API_KEY` and `EMAIL_FROM`, buyer email on the order, product file metadata, and storage availability. If an order is paid and undelivered, the hourly reconciliation requeues it after 30 minutes.
+4. For a dead-letter delivery, resolve the underlying issue, request a fresh link through the buyer-owned resend endpoint or the generic email resend endpoint, then check the buyer inbox/spam. Do not copy or log the raw token. Clear an order review flag only after reviewing the product/order data.
+
+Before first use, apply the new Prisma migration with `npm run db:deploy` (or `npm run db:migrate` for local development), then build and restart the API/worker. pg-boss creates and migrates its own `pgboss` schema on first start, so the `DIRECT_URL` database role needs schema creation privileges.
 
 ## Suggested next steps
 
@@ -318,12 +355,12 @@ The onboarding lifecycle is `NOT_STARTED` → `PENDING` → `COMPLETE`; Stripe c
 
 Local development includes SeaweedFS in Docker Compose (S3 endpoint on `http://localhost:8333`, persistent data volume, and localhost frontend CORS). Start it with `docker compose up -d seaweedfs`; the configured development bucket and credentials are in `.env.example`. SeaweedFS official quick start documents the one-node S3 endpoint and container use: https://github.com/seaweedfs/seaweedfs#docker.
 
-For deployment, configure a private S3 bucket such as AWS S3. This adapter uses an S3 presigned **POST** with a content-length range policy. Cloudflare R2 supports S3-compatible presigned URLs for PUT/GET, but its current S3 API does not support presigned HTML form POST uploads, so the R2 endpoint shown in `.env.example` is not compatible with this upload flow until a separate presigned-PUT adapter is implemented. In R2, use `https://<account-id>.r2.cloudflarestorage.com`, region `auto`, and an access key scoped to the bucket. In AWS omit `S3_ENDPOINT` and use the bucket region. SeaweedFS is the local development target and also implements this S3 POST flow. Set `S3_BUCKET`, `S3_ACCESS_KEY_ID`, and `S3_SECRET_ACCESS_KEY`; optionally set `S3_PUBLIC_ASSETS_BASE_URL` for public cover images. `MAX_PRODUCT_FILE_MB` defaults to 100 and `MAX_COVER_IMAGE_MB` to 2. Storage settings are optional in development; upload routes return 503 if they are absent and product APIs remain available. Production requires credentials.
+For deployment, configure a private S3 bucket such as AWS S3. This adapter uses an S3 presigned **POST** with a content-length range policy. Cloudflare R2 supports S3-compatible presigned URLs for PUT/GET, but its current S3 API does not support presigned HTML form POST uploads, so the R2 endpoint shown in `.env.example` is not compatible with this upload flow until a separate presigned-PUT adapter is implemented. In R2, use `https://<account-id>.r2.cloudflarestorage.com`, region `auto`, and an access key scoped to the bucket. In AWS omit `S3_ENDPOINT` and use the bucket region. SeaweedFS is the local development target and also implements this S3 POST flow. Set `S3_BUCKET`, `S3_ACCESS_KEY_ID`, and `S3_SECRET_ACCESS_KEY`. `S3_PUBLIC_ASSETS_BASE_URL` is the browser-reachable base for covers; local SeaweedFS uses `http://localhost:8333/launchkit-products`. The frontend `NEXT_PUBLIC_ASSETS_BASE_URL` must match. Cover uploads get an object-level public-read ACL; product files do not. Do not enable anonymous access for the whole bucket. `MAX_PRODUCT_FILE_MB` defaults to 100 and `MAX_COVER_IMAGE_MB` to 2. Storage settings are optional in development; upload routes return 503 if they are absent and product APIs remain available. Production requires credentials.
 
 Bucket CORS must allow the exact `FRONTEND_URL` origin, `POST` method, and request headers used by the presigned form (at least `content-type`, plus any browser-requested headers reported by preflight). SeaweedFS local service is configured with `http://localhost:3000` as an allowed origin. Keep the bucket private and do not enable public access for product files.
 
 Product status flow: `DRAFT → PENDING_REVIEW → PUBLISHED`; admins can move pending items to `REJECTED`, sellers can resubmit rejected items, and sellers can withdraw pending or published items to draft. Deleting products with orders archives them.
 
-Upload flow: request `POST /products/:id/upload-url`, POST the file directly to the returned storage URL with every returned form field, then call `POST /products/:id/upload-complete`. The API verifies ownership, object size/type and file magic bytes before recording metadata. Product files stay private; Marketplace downloads issue short-lived attachment URLs only after token redemption. Ownership failures return 404. Presigned uploads expire after five minutes and enforce content type and size. Slugs currently use a simple title slug plus random suffix; title search uses case-insensitive contains. Full-text search can be added later.
+Upload flow: request `POST /products/:id/upload-url`, POST the file directly to the returned storage URL with every returned form field, then call `POST /products/:id/upload-complete`. The API verifies ownership, object size/type and content magic bytes before recording metadata. Cover uploads receive a signed public-read ACL only for their `covers/` object key; product files remain private. Marketplace downloads issue short-lived attachment URLs only after token redemption. Ownership failures return 404. Presigned uploads expire after five minutes and enforce content type and size. Slugs currently use a simple title slug plus random suffix; title search uses case-insensitive contains. Full-text search can be added later.
 
 The S3 adapter uses `@aws-sdk/client-s3`, `@aws-sdk/s3-presigned-post`, and `@aws-sdk/s3-request-presigner` **3.1195.0**. Products use a Prisma-backed `ProductsRepository`; service and controller tests cover ownership, transition checks, upload validation, storage-key hiding, role gates, and public-catalog access. Run `npm test` and `npm run test:e2e` for these checks.

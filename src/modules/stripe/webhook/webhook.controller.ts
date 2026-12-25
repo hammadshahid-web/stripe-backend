@@ -56,7 +56,11 @@ export class WebhookController {
       await this.handlers.process(event);
     } catch (error: unknown) {
       this.logger.error(
-        { err: error, eventId: event.id, eventType: event.type },
+        {
+          errorType: error instanceof Error ? error.name : 'UnknownError',
+          eventId: event.id,
+          eventType: event.type,
+        },
         'Stripe webhook handler failed; Stripe should retry this event',
       );
       throw new InternalServerErrorException('Webhook processing failed.');

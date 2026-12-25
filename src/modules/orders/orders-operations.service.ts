@@ -8,7 +8,6 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { PinoLogger } from 'nestjs-pino';
 import type Stripe from 'stripe';
 import { Prisma, type OrderStatus } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../database/prisma.service.js';
@@ -16,6 +15,7 @@ import { AppConfigService } from '../../config/configuration.js';
 import { EmailService } from '../email/email.service.js';
 import { STRIPE_CLIENT } from '../stripe/stripe.constants.js';
 import type { AuthenticatedUser } from '../auth/auth.types.js';
+import { AuditService } from '../audit/audit.service.js';
 
 const PAGE_SIZE = 20;
 const masked = (email: string | null): string | null => {
@@ -40,8 +40,8 @@ export class OrdersOperationsService {
     private readonly prisma: PrismaService,
     private readonly appConfig: AppConfigService,
     private readonly email: EmailService,
-    private readonly pino: PinoLogger,
     @Inject(STRIPE_CLIENT) private readonly stripe: Stripe | null,
+    private readonly audit: AuditService,
   ) {}
 
   async buyerOrders(user: AuthenticatedUser, page = 1, pageSize = PAGE_SIZE) {
@@ -275,6 +275,41 @@ export class OrdersOperationsService {
     };
   }
 
+  async anomalies(page = 1, pageSize = PAGE_SIZE) {
+    const paging = pageValues(page, pageSize);
+    const where: Prisma.OrderWhereInput = {
+      planId: null,
+      OR: [
+        { needsReview: true },
+        { status: 'PAID', deliveredAt: null },
+        { recoveredByReconciliation: true },
+      ],
+    };
+    const [items, total] = await Promise.all([
+      this.prisma.order.findMany({
+        where,
+        ...paging,
+        orderBy: { updatedAt: 'desc' },
+      }),
+      this.prisma.order.count({ where }),
+    ]);
+    return {
+      items: items.map((order) => ({
+        id: order.id,
+        productTitle: order.productTitle ?? 'Digital product',
+        status: order.status,
+        needsReview: order.needsReview,
+        deliveredAt: order.deliveredAt,
+        recoveredByReconciliation: order.recoveredByReconciliation,
+        createdAt: order.createdAt,
+        customerEmail: masked(order.customerEmail),
+      })),
+      total,
+      page,
+      pageSize,
+    };
+  }
+
   async refund(
     orderId: string,
     admin: AuthenticatedUser,
@@ -324,23 +359,29 @@ export class OrdersOperationsService {
       );
     } catch (error: unknown) {
       this.logger.error(
-        { adminId: admin.id, orderId, amountInCents: amount, err: error },
+        {
+          adminId: admin.id,
+          orderId,
+          amountInCents: amount,
+          errorType: error instanceof Error ? error.name : 'UnknownError',
+        },
         'Admin marketplace refund request failed',
       );
       throw new ConflictException(
         'Stripe could not create this refund. Check the order and try again.',
       );
     }
-    this.pino.info(
-      {
-        adminId: admin.id,
-        orderId,
+    await this.audit.record({
+      actorUserId: admin.id,
+      action: 'order.refund_requested',
+      entityType: 'order',
+      entityId: orderId,
+      metadata: {
         amountInCents: amount,
         reason: input.reason.trim(),
         refundId: refund.id,
       },
-      'Admin marketplace refund requested',
-    );
+    });
     return {
       refundId: refund.id,
       status: refund.status,
@@ -363,10 +404,13 @@ export class OrdersOperationsService {
         reviewClearedAt: new Date(),
       },
     });
-    this.pino.info(
-      { adminId: admin.id, orderId, note: note.trim() },
-      'Marketplace order review flag cleared',
-    );
+    await this.audit.record({
+      actorUserId: admin.id,
+      action: 'order.review_cleared',
+      entityType: 'order',
+      entityId: orderId,
+      metadata: { note: note.trim() },
+    });
     return { cleared: true };
   }
 
@@ -388,7 +432,7 @@ export class OrdersOperationsService {
         });
       } catch (error: unknown) {
         this.logger.error(
-          `Unable to email admin ${to} about dispute ${disputeId}: ${error instanceof Error ? error.message : 'unknown error'}`,
+          `Unable to email admin about dispute ${disputeId}: ${error instanceof Error ? error.name : 'unknown error'}`,
         );
       }
     }

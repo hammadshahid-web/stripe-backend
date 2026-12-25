@@ -102,12 +102,22 @@ export class ConnectWebhookController {
         await this.sellers.releaseConnectEvent(event.id);
       } catch (releaseError: unknown) {
         this.logger.error(
-          { err: releaseError, eventId: event.id },
+          {
+            errorType:
+              releaseError instanceof Error
+                ? releaseError.name
+                : 'UnknownError',
+            eventId: event.id,
+          },
           'Could not release failed Connect event claim',
         );
       }
       this.logger.error(
-        { err: error, eventId: event.id, eventType: event.type },
+        {
+          errorType: error instanceof Error ? error.name : 'UnknownError',
+          eventId: event.id,
+          eventType: event.type,
+        },
         'Connect webhook handler failed; Stripe should retry',
       );
       throw new InternalServerErrorException(

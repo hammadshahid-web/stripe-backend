@@ -32,7 +32,7 @@ export class ResendEmailService extends EmailService {
       if (this.config.app.nodeEnv === 'production')
         throw new ServiceUnavailableException('Email delivery is unavailable.');
       this.logger.debug(
-        { subject: message.subject, text: message.text },
+        { subject: message.subject },
         'Development email fallback',
       );
       return;

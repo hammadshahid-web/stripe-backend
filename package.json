@@ -19,6 +19,7 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main.js",
+    "worker": "node dist/worker.js",
     "lint": "oxlint --type-aware src/ test/",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -46,6 +47,7 @@
     "class-validator": "^0.15.1",
     "helmet": "^8.3.0",
     "nestjs-pino": "^5.3.2",
+    "pg-boss": "^12.43.0",
     "pino-http": "^11.0.0",
     "reflect-metadata": "^0.2.2",
     "resend": "^6.51.1",
@@ -55,7 +57,6 @@
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.0",
-    "@nestjs/mau": "^0.2.6",
     "@nestjs/schematics": "^12.0.0",
     "@nestjs/testing": "^12.0.1",
     "@types/express": "^5.0.0",

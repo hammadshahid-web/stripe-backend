@@ -16,5 +16,6 @@ import { MarketplaceCheckoutController } from './marketplace-checkout.controller
     WebhookController,
   ],
   providers: [StripeService, WebhookHandlers],
+  exports: [StripeService, StripeCoreModule],
 })
 export class StripeModule {}

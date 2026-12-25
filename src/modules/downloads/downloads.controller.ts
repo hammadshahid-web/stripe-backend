@@ -3,6 +3,7 @@ import {
   Controller,
   HttpCode,
   HttpStatus,
+  Header,
   Param,
   Post,
   Req,
@@ -22,6 +23,7 @@ export class DownloadsController {
   constructor(private readonly downloads: DownloadsService) {}
 
   @Post('redeem')
+  @Header('Cache-Control', 'private, no-store')
   @Public()
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({
@@ -38,8 +40,9 @@ export class DownloadsController {
   })
   redeem(
     @Body() body: RedeemDownloadDto,
+    @Req() request: Request,
   ): Promise<{ url: string; fileName: string }> {
-    return this.downloads.redeem(body.token);
+    return this.downloads.redeem(body.token, request.ip ?? 'unknown');
   }
 
   @Post('resend')

@@ -6,6 +6,8 @@ export interface AppConfiguration {
   app: {
     nodeEnv: Environment['NODE_ENV'];
     port: number;
+    trustProxy: Environment['TRUST_PROXY'];
+    requestTimeoutMs: number;
   };
   cors: {
     frontendUrl: string;
@@ -14,6 +16,7 @@ export interface AppConfiguration {
     secretKey?: string;
     webhookSecret?: string;
     connectWebhookSecret?: string;
+    webhookToleranceSeconds: number;
   };
   marketplace: {
     platformFeePercent: number;
@@ -24,6 +27,13 @@ export interface AppConfiguration {
     resendApiKey?: string;
     emailFrom?: string;
     enableLegacyPlanCheckout: boolean;
+  };
+  jobs: {
+    enabled: boolean;
+    reconciliationLookbackDays: number;
+    uploadOrphanTtlHours: number;
+    runInApiProcess: boolean;
+    orphanUploadsDryRun: boolean;
   };
   clerk: {
     secretKey?: string;
@@ -45,6 +55,12 @@ export interface AppConfiguration {
     publicAssetsBaseUrl?: string;
     maxProductFileMb: number;
     maxCoverImageMb: number;
+  };
+  clamav: {
+    enabled: boolean;
+    host: string;
+    port: number;
+    failClosed: boolean;
   };
   throttle: {
     ttl: number;
@@ -68,12 +84,18 @@ export function createConfiguration(
   environment: Environment,
 ): AppConfiguration {
   return {
-    app: { nodeEnv: environment.NODE_ENV, port: environment.PORT },
+    app: {
+      nodeEnv: environment.NODE_ENV,
+      port: environment.PORT,
+      trustProxy: environment.TRUST_PROXY,
+      requestTimeoutMs: environment.REQUEST_TIMEOUT_MS,
+    },
     cors: { frontendUrl: environment.FRONTEND_URL },
     stripe: {
       secretKey: environment.STRIPE_SECRET_KEY,
       webhookSecret: environment.STRIPE_WEBHOOK_SECRET,
       connectWebhookSecret: environment.STRIPE_CONNECT_WEBHOOK_SECRET,
+      webhookToleranceSeconds: environment.STRIPE_WEBHOOK_TOLERANCE_SECONDS,
     },
     marketplace: {
       platformFeePercent: environment.PLATFORM_FEE_PERCENT,
@@ -85,6 +107,13 @@ export function createConfiguration(
       emailFrom: environment.EMAIL_FROM,
       enableLegacyPlanCheckout:
         environment.ENABLE_LEGACY_PLAN_CHECKOUT ?? false,
+    },
+    jobs: {
+      enabled: environment.JOBS_ENABLED,
+      reconciliationLookbackDays: environment.RECONCILIATION_LOOKBACK_DAYS,
+      uploadOrphanTtlHours: environment.UPLOAD_ORPHAN_TTL_HOURS,
+      runInApiProcess: environment.RUN_JOBS_IN_API_PROCESS,
+      orphanUploadsDryRun: environment.CLEANUP_ORPHAN_UPLOADS_DRY_RUN,
     },
     clerk: {
       secretKey: environment.CLERK_SECRET_KEY,
@@ -110,6 +139,12 @@ export function createConfiguration(
       maxProductFileMb: environment.MAX_PRODUCT_FILE_MB,
       maxCoverImageMb: environment.MAX_COVER_IMAGE_MB,
     },
+    clamav: {
+      enabled: environment.CLAMAV_ENABLED,
+      host: environment.CLAMAV_HOST,
+      port: environment.CLAMAV_PORT,
+      failClosed: environment.CLAMAV_FAIL_CLOSED,
+    },
     throttle: { ttl: 60_000, limit: 60 },
     logging: {
       level: environment.LOG_LEVEL,
@@ -126,6 +161,10 @@ export class AppConfigService {
     this.values = createConfiguration({
       NODE_ENV: configService.getOrThrow('NODE_ENV', { infer: true }),
       PORT: configService.getOrThrow('PORT', { infer: true }),
+      TRUST_PROXY: configService.getOrThrow('TRUST_PROXY', { infer: true }),
+      REQUEST_TIMEOUT_MS: configService.getOrThrow('REQUEST_TIMEOUT_MS', {
+        infer: true,
+      }),
       FRONTEND_URL: configService.getOrThrow('FRONTEND_URL', { infer: true }),
       STRIPE_SECRET_KEY: configService.get('STRIPE_SECRET_KEY', {
         infer: true,
@@ -135,6 +174,10 @@ export class AppConfigService {
       }),
       STRIPE_CONNECT_WEBHOOK_SECRET: configService.get(
         'STRIPE_CONNECT_WEBHOOK_SECRET',
+        { infer: true },
+      ),
+      STRIPE_WEBHOOK_TOLERANCE_SECONDS: configService.getOrThrow(
+        'STRIPE_WEBHOOK_TOLERANCE_SECONDS',
         { infer: true },
       ),
       CLERK_SECRET_KEY: configService.get('CLERK_SECRET_KEY', { infer: true }),
@@ -192,6 +235,31 @@ export class AppConfigService {
         'ENABLE_LEGACY_PLAN_CHECKOUT',
         { infer: true },
       ),
+      JOBS_ENABLED: configService.getOrThrow('JOBS_ENABLED', { infer: true }),
+      RECONCILIATION_LOOKBACK_DAYS: configService.getOrThrow(
+        'RECONCILIATION_LOOKBACK_DAYS',
+        { infer: true },
+      ),
+      UPLOAD_ORPHAN_TTL_HOURS: configService.getOrThrow(
+        'UPLOAD_ORPHAN_TTL_HOURS',
+        { infer: true },
+      ),
+      RUN_JOBS_IN_API_PROCESS: configService.getOrThrow(
+        'RUN_JOBS_IN_API_PROCESS',
+        { infer: true },
+      ),
+      CLEANUP_ORPHAN_UPLOADS_DRY_RUN: configService.getOrThrow(
+        'CLEANUP_ORPHAN_UPLOADS_DRY_RUN',
+        { infer: true },
+      ),
+      CLAMAV_ENABLED: configService.getOrThrow('CLAMAV_ENABLED', {
+        infer: true,
+      }),
+      CLAMAV_HOST: configService.getOrThrow('CLAMAV_HOST', { infer: true }),
+      CLAMAV_PORT: configService.getOrThrow('CLAMAV_PORT', { infer: true }),
+      CLAMAV_FAIL_CLOSED: configService.getOrThrow('CLAMAV_FAIL_CLOSED', {
+        infer: true,
+      }),
       LOG_LEVEL: configService.getOrThrow('LOG_LEVEL', { infer: true }),
       OBSERVE_APP_KEY: configService.get('OBSERVE_APP_KEY', { infer: true }),
       OBSERVE_APP_SECRET: configService.get('OBSERVE_APP_SECRET', {
@@ -214,6 +282,9 @@ export class AppConfigService {
   get marketplace(): AppConfiguration['marketplace'] {
     return this.values.marketplace;
   }
+  get jobs(): AppConfiguration['jobs'] {
+    return this.values.jobs;
+  }
 
   get clerk(): AppConfiguration['clerk'] {
     return this.values.clerk;
@@ -224,6 +295,9 @@ export class AppConfigService {
   }
   get storage(): AppConfiguration['storage'] {
     return this.values.storage;
+  }
+  get clamav(): AppConfiguration['clamav'] {
+    return this.values.clamav;
   }
 
   get throttle(): AppConfiguration['throttle'] {

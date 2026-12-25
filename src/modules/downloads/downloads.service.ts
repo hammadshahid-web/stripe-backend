@@ -2,23 +2,22 @@ import {
   ConflictException,
   HttpException,
   HttpStatus,
+  Optional,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AppConfigService } from '../../config/configuration.js';
-import {
-  EmailService,
-  purchaseReceiptTemplate,
-} from '../email/email.service.js';
+import { EmailService } from '../email/email.service.js';
 import {
   STORAGE_SERVICE,
   type StorageService,
 } from '../storage/storage.service.js';
 import { Inject } from '@nestjs/common';
 import type { AuthenticatedUser } from '../auth/auth.types.js';
-import { createDownloadToken, hashDownloadToken } from './download-token.js';
+import { hashDownloadToken } from './download-token.js';
+import { JobsService } from '../jobs/jobs.service.js';
 
 const GENERIC_RESEND_MESSAGE =
   'If an eligible purchase matches that address, a fresh download link will be sent.';
@@ -51,14 +50,55 @@ export function evaluateDownloadEligibility(input: {
 export class DownloadsService {
   private readonly emailAttempts = new Map<string, number[]>();
   private readonly ipAttempts = new Map<string, number[]>();
+  private readonly failedRedeems = new Map<
+    string,
+    { count: number; expiresAt: number }
+  >();
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: AppConfigService,
     private readonly email: EmailService,
     @Inject(STORAGE_SERVICE) private readonly storage: StorageService,
+    @Optional() private readonly jobs?: JobsService,
   ) {}
 
-  async redeem(token: string): Promise<{ url: string; fileName: string }> {
+  async redeem(
+    token: string,
+    ip = 'unknown',
+  ): Promise<{ url: string; fileName: string }> {
+    if (this.failedRedeems.size > 5_000) {
+      const now = Date.now();
+      for (const [address, attempt] of this.failedRedeems) {
+        if (attempt.expiresAt <= now) this.failedRedeems.delete(address);
+      }
+    }
+    const bucket = this.failedRedeems.get(ip);
+    if (bucket && bucket.expiresAt > Date.now() && bucket.count >= 3) {
+      await new Promise((resolve) =>
+        setTimeout(
+          resolve,
+          Math.min(4_000, 250 * 2 ** Math.min(bucket.count - 3, 4)),
+        ),
+      );
+    }
+    try {
+      const result = await this.redeemAttempt(token);
+      this.failedRedeems.delete(ip);
+      return result;
+    } catch (error) {
+      const current = this.failedRedeems.get(ip);
+      this.failedRedeems.set(ip, {
+        count:
+          current && current.expiresAt > Date.now() ? current.count + 1 : 1,
+        expiresAt: Date.now() + 15 * 60_000,
+      });
+      throw error;
+    }
+  }
+
+  private async redeemAttempt(
+    token: string,
+  ): Promise<{ url: string; fileName: string }> {
     if (!/^[A-Za-z0-9_-]{43}$/.test(token))
       throw new NotFoundException({
         code: 'DOWNLOAD_INVALID',
@@ -180,7 +220,7 @@ export class DownloadsService {
     return { message: 'A fresh download link has been sent.' };
   }
 
-  async issueFreshLink(orderId: string, email: string): Promise<void> {
+  async issueFreshLink(orderId: string, _email: string): Promise<void> {
     const order = await this.prisma.order.findUnique({
       where: { id: orderId },
       include: { product: true, downloads: true },
@@ -203,36 +243,14 @@ export class DownloadsService {
         });
       return;
     }
-    const token = createDownloadToken();
-    const expiresAt = new Date(
-      Date.now() + this.config.marketplace.downloadLinkTtlHours * 3_600_000,
-    );
-    await this.prisma.download.update({
-      where: { orderId: order.id },
-      data: {
-        tokenHash: hashDownloadToken(token),
-        expiresAt,
-        downloadCount: 0,
+    if (!this.jobs) throw new Error('Background job service is unavailable.');
+    await this.jobs.send(
+      'deliver-order',
+      { orderId: order.id, force: true },
+      {
+        singletonKey: `resend:${order.id}:${Date.now()}`,
       },
-    });
-    const url = `${this.config.cors.frontendUrl.replace(/\/$/, '')}/download/${token}`;
-    const amount = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: (order.currency || 'usd').toUpperCase(),
-    }).format((order.priceInCents ?? order.amountTotal) / 100);
-    const template = purchaseReceiptTemplate({
-      productTitle: order.productTitle ?? order.product.title,
-      amount,
-      orderId: order.checkoutSessionId,
-      downloadUrl: url,
-      expiresAt: expiresAt.toISOString(),
-      maxDownloads: order.downloads[0].maxDownloads,
-    });
-    await this.email.send({ to: email, ...template });
-    await this.prisma.order.update({
-      where: { id: order.id },
-      data: { deliveredAt: new Date() },
-    });
+    );
   }
 
   private takeRateLimit(

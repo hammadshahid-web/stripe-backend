@@ -8,6 +8,7 @@ import {
   HeadObjectCommand,
   GetObjectCommand,
   DeleteObjectCommand,
+  ListObjectsV2Command,
 } from '@aws-sdk/client-s3';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
@@ -18,6 +19,7 @@ export interface StorageService {
     key: string,
     contentType: string,
     maxBytes: number,
+    options?: { publicRead?: boolean },
   ): Promise<{
     url: string;
     fields: Record<string, string>;
@@ -25,7 +27,15 @@ export interface StorageService {
   }>;
   head(key: string): Promise<{ size: number; contentType: string | undefined }>;
   firstBytes(key: string, length: number): Promise<Uint8Array>;
+  stream(key: string): Promise<AsyncIterable<Uint8Array>>;
   delete(key: string): Promise<void>;
+  list(
+    prefix: string,
+    continuationToken?: string,
+  ): Promise<{
+    objects: Array<{ key: string; lastModified: Date | null }>;
+    nextToken?: string;
+  }>;
   publicUrl(key: string): string | null;
   presignDownload(
     key: string,
@@ -34,6 +44,8 @@ export interface StorageService {
   ): Promise<string>;
 }
 export const STORAGE_SERVICE = Symbol('STORAGE_SERVICE');
+type PostCondition =
+  ['content-length-range', number, number] | ['eq', string, string];
 
 @Injectable()
 export class S3StorageService implements StorageService {
@@ -67,17 +79,32 @@ export class S3StorageService implements StorageService {
       throw new ServiceUnavailableException('File storage is not configured.');
     return { client: this.client, bucket: this.bucket };
   }
-  async createUpload(key: string, contentType: string, maxBytes: number) {
+  async createUpload(
+    key: string,
+    contentType: string,
+    maxBytes: number,
+    options?: { publicRead?: boolean },
+  ) {
     const { client, bucket } = this.requireStorage();
+    const publicRead = options?.publicRead === true;
+    if (publicRead && !key.startsWith('covers/'))
+      throw new Error('Public upload access is restricted to cover images.');
+    const conditions: PostCondition[] = [
+      ['content-length-range', 1, maxBytes],
+      ['eq', '$Content-Type', contentType],
+      ...(publicRead
+        ? ([['eq', '$acl', 'public-read']] as ['eq', string, string][])
+        : []),
+    ];
     const result = await createPresignedPost(client, {
       Bucket: bucket,
       Key: key,
       Expires: 300,
-      Fields: { 'Content-Type': contentType },
-      Conditions: [
-        ['content-length-range', 1, maxBytes],
-        ['eq', '$Content-Type', contentType],
-      ],
+      Fields: {
+        'Content-Type': contentType,
+        ...(publicRead ? { acl: 'public-read' } : {}),
+      },
+      Conditions: conditions,
     });
     return {
       url: result.url,
@@ -105,9 +132,41 @@ export class S3StorageService implements StorageService {
     );
     return new Uint8Array(await o.Body!.transformToByteArray());
   }
+  async stream(key: string): Promise<AsyncIterable<Uint8Array>> {
+    const { client, bucket } = this.requireStorage();
+    const result = await client.send(
+      new GetObjectCommand({ Bucket: bucket, Key: key }),
+    );
+    if (!result.Body || !(Symbol.asyncIterator in result.Body))
+      throw new Error(
+        'Storage object cannot be streamed for malware scanning.',
+      );
+    return result.Body as AsyncIterable<Uint8Array>;
+  }
   async delete(key: string) {
     const { client, bucket } = this.requireStorage();
     await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+  }
+  async list(prefix: string, continuationToken?: string) {
+    const { client, bucket } = this.requireStorage();
+    const result = await client.send(
+      new ListObjectsV2Command({
+        Bucket: bucket,
+        Prefix: prefix,
+        ContinuationToken: continuationToken,
+        MaxKeys: 1000,
+      }),
+    );
+    return {
+      objects: (result.Contents ?? []).flatMap((item) =>
+        item.Key
+          ? [{ key: item.Key, lastModified: item.LastModified ?? null }]
+          : [],
+      ),
+      ...(result.IsTruncated && result.NextContinuationToken
+        ? { nextToken: result.NextContinuationToken }
+        : {}),
+    };
   }
   publicUrl(key: string) {
     return this.publicBase

@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Headers,
   Param,
   Post,
@@ -60,6 +61,7 @@ export class StripeController {
   }
 
   @Get('session/:sessionId')
+  @Header('Cache-Control', 'private, no-store')
   @Public()
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @ApiOperation({ summary: 'Retrieve non-sensitive Checkout Session status' })

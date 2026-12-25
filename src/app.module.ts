@@ -20,6 +20,10 @@ import { SellersModule } from './modules/sellers/sellers.module.js';
 import { ProductsModule } from './modules/products/products.module.js';
 import { StorageModule } from './modules/storage/storage.module.js';
 import { DownloadsModule } from './modules/downloads/downloads.module.js';
+import { JobsModule } from './modules/jobs/jobs.module.js';
+import { ReliabilityModule } from './modules/jobs/reliability.module.js';
+import { AuditModule } from './modules/audit/audit.module.js';
+import { LOG_REDACTION_PATHS } from './common/logging/redaction.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -31,6 +35,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       cache: true,
     }),
     AppConfigModule,
+    AuditModule,
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
     // then run `npx @nestjs/observe link` to write your key pair into .env.
@@ -107,10 +112,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
                     options: { colorize: true, singleLine: true },
                   },
             redact: {
-              paths: [
-                'req.headers.authorization',
-                'req.headers.stripe-signature',
-              ],
+              paths: [...LOG_REDACTION_PATHS],
               censor: '[REDACTED]',
             },
             autoLogging: {
@@ -123,6 +125,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     ThrottlerModule.forRoot({ throttlers: [{ ttl: 60_000, limit: 60 }] }),
     PrismaModule,
+    JobsModule,
     HealthModule,
     StripeModule,
     UsersModule,
@@ -130,6 +133,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     StorageModule,
     ProductsModule,
     DownloadsModule,
+    ReliabilityModule,
     AuthModule,
   ],
   controllers: [AppController],

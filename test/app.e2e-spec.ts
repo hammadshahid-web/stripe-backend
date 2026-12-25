@@ -47,6 +47,7 @@ describe('AppController (e2e)', () => {
     expect(response.body.uptime).toEqual(expect.any(Number));
     expect(response.body.info.memory_heap.status).toBe('up');
     expect(response.body.info.database.status).toBe('up');
+    expect(response.body.info.jobs.status).toBe('up');
   });
 
   it('returns the standard error shape for an unknown route', async () => {

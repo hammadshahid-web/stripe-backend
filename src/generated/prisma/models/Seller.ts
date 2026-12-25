@@ -38,6 +38,9 @@ export type SellerMinAggregateOutputType = {
   lastSyncedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  isSuspended: boolean | null
+  suspendedAt: Date | null
+  suspensionReason: string | null
 }
 
 export type SellerMaxAggregateOutputType = {
@@ -54,6 +57,9 @@ export type SellerMaxAggregateOutputType = {
   lastSyncedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  isSuspended: boolean | null
+  suspendedAt: Date | null
+  suspensionReason: string | null
 }
 
 export type SellerCountAggregateOutputType = {
@@ -70,6 +76,9 @@ export type SellerCountAggregateOutputType = {
   lastSyncedAt: number
   createdAt: number
   updatedAt: number
+  isSuspended: number
+  suspendedAt: number
+  suspensionReason: number
   _all: number
 }
 
@@ -88,6 +97,9 @@ export type SellerMinAggregateInputType = {
   lastSyncedAt?: true
   createdAt?: true
   updatedAt?: true
+  isSuspended?: true
+  suspendedAt?: true
+  suspensionReason?: true
 }
 
 export type SellerMaxAggregateInputType = {
@@ -104,6 +116,9 @@ export type SellerMaxAggregateInputType = {
   lastSyncedAt?: true
   createdAt?: true
   updatedAt?: true
+  isSuspended?: true
+  suspendedAt?: true
+  suspensionReason?: true
 }
 
 export type SellerCountAggregateInputType = {
@@ -120,6 +135,9 @@ export type SellerCountAggregateInputType = {
   lastSyncedAt?: true
   createdAt?: true
   updatedAt?: true
+  isSuspended?: true
+  suspendedAt?: true
+  suspensionReason?: true
   _all?: true
 }
 
@@ -209,6 +227,9 @@ export type SellerGroupByOutputType = {
   lastSyncedAt: Date | null
   createdAt: Date
   updatedAt: Date
+  isSuspended: boolean
+  suspendedAt: Date | null
+  suspensionReason: string | null
   _count: SellerCountAggregateOutputType | null
   _min: SellerMinAggregateOutputType | null
   _max: SellerMaxAggregateOutputType | null
@@ -246,6 +267,9 @@ export type SellerWhereInput = {
   lastSyncedAt?: Prisma.DateTimeNullableFilter<"Seller"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Seller"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Seller"> | Date | string
+  isSuspended?: Prisma.BoolFilter<"Seller"> | boolean
+  suspendedAt?: Prisma.DateTimeNullableFilter<"Seller"> | Date | string | null
+  suspensionReason?: Prisma.StringNullableFilter<"Seller"> | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   products?: Prisma.ProductListRelationFilter
   orders?: Prisma.OrderListRelationFilter
@@ -265,6 +289,9 @@ export type SellerOrderByWithRelationInput = {
   lastSyncedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  isSuspended?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  suspensionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   products?: Prisma.ProductOrderByRelationAggregateInput
   orders?: Prisma.OrderOrderByRelationAggregateInput
@@ -287,6 +314,9 @@ export type SellerWhereUniqueInput = Prisma.AtLeast<{
   lastSyncedAt?: Prisma.DateTimeNullableFilter<"Seller"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Seller"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Seller"> | Date | string
+  isSuspended?: Prisma.BoolFilter<"Seller"> | boolean
+  suspendedAt?: Prisma.DateTimeNullableFilter<"Seller"> | Date | string | null
+  suspensionReason?: Prisma.StringNullableFilter<"Seller"> | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   products?: Prisma.ProductListRelationFilter
   orders?: Prisma.OrderListRelationFilter
@@ -306,6 +336,9 @@ export type SellerOrderByWithAggregationInput = {
   lastSyncedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  isSuspended?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  suspensionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.SellerCountOrderByAggregateInput
   _max?: Prisma.SellerMaxOrderByAggregateInput
   _min?: Prisma.SellerMinOrderByAggregateInput
@@ -328,6 +361,9 @@ export type SellerScalarWhereWithAggregatesInput = {
   lastSyncedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Seller"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Seller"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Seller"> | Date | string
+  isSuspended?: Prisma.BoolWithAggregatesFilter<"Seller"> | boolean
+  suspendedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Seller"> | Date | string | null
+  suspensionReason?: Prisma.StringNullableWithAggregatesFilter<"Seller"> | string | null
 }
 
 export type SellerCreateInput = {
@@ -343,6 +379,9 @@ export type SellerCreateInput = {
   lastSyncedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  isSuspended?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   user: Prisma.UserCreateNestedOneWithoutSellerInput
   products?: Prisma.ProductCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderCreateNestedManyWithoutSellerInput
@@ -362,6 +401,9 @@ export type SellerUncheckedCreateInput = {
   lastSyncedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  isSuspended?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
 }
@@ -379,6 +421,9 @@ export type SellerUpdateInput = {
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isSuspended?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutSellerNestedInput
   products?: Prisma.ProductUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
@@ -398,6 +443,9 @@ export type SellerUncheckedUpdateInput = {
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isSuspended?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   products?: Prisma.ProductUncheckedUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
 }
@@ -416,6 +464,9 @@ export type SellerCreateManyInput = {
   lastSyncedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  isSuspended?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
 }
 
 export type SellerUpdateManyMutationInput = {
@@ -431,6 +482,9 @@ export type SellerUpdateManyMutationInput = {
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isSuspended?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type SellerUncheckedUpdateManyInput = {
@@ -447,6 +501,9 @@ export type SellerUncheckedUpdateManyInput = {
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isSuspended?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type SellerNullableScalarRelationFilter = {
@@ -468,6 +525,9 @@ export type SellerCountOrderByAggregateInput = {
   lastSyncedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  isSuspended?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrder
+  suspensionReason?: Prisma.SortOrder
 }
 
 export type SellerMaxOrderByAggregateInput = {
@@ -484,6 +544,9 @@ export type SellerMaxOrderByAggregateInput = {
   lastSyncedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  isSuspended?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrder
+  suspensionReason?: Prisma.SortOrder
 }
 
 export type SellerMinOrderByAggregateInput = {
@@ -500,6 +563,9 @@ export type SellerMinOrderByAggregateInput = {
   lastSyncedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  isSuspended?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrder
+  suspensionReason?: Prisma.SortOrder
 }
 
 export type SellerScalarRelationFilter = {
@@ -547,10 +613,6 @@ export type BoolFieldUpdateOperationsInput = {
   set?: boolean
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type SellerCreateNestedOneWithoutProductsInput = {
   create?: Prisma.XOR<Prisma.SellerCreateWithoutProductsInput, Prisma.SellerUncheckedCreateWithoutProductsInput>
   connectOrCreate?: Prisma.SellerCreateOrConnectWithoutProductsInput
@@ -594,6 +656,9 @@ export type SellerCreateWithoutUserInput = {
   lastSyncedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  isSuspended?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   products?: Prisma.ProductCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderCreateNestedManyWithoutSellerInput
 }
@@ -611,6 +676,9 @@ export type SellerUncheckedCreateWithoutUserInput = {
   lastSyncedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  isSuspended?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutSellerInput
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
 }
@@ -644,6 +712,9 @@ export type SellerUpdateWithoutUserInput = {
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isSuspended?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   products?: Prisma.ProductUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
 }
@@ -661,6 +732,9 @@ export type SellerUncheckedUpdateWithoutUserInput = {
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isSuspended?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   products?: Prisma.ProductUncheckedUpdateManyWithoutSellerNestedInput
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
 }
@@ -678,6 +752,9 @@ export type SellerCreateWithoutProductsInput = {
   lastSyncedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  isSuspended?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   user: Prisma.UserCreateNestedOneWithoutSellerInput
   orders?: Prisma.OrderCreateNestedManyWithoutSellerInput
 }
@@ -696,6 +773,9 @@ export type SellerUncheckedCreateWithoutProductsInput = {
   lastSyncedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  isSuspended?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   orders?: Prisma.OrderUncheckedCreateNestedManyWithoutSellerInput
 }
 
@@ -728,6 +808,9 @@ export type SellerUpdateWithoutProductsInput = {
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isSuspended?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutSellerNestedInput
   orders?: Prisma.OrderUpdateManyWithoutSellerNestedInput
 }
@@ -746,6 +829,9 @@ export type SellerUncheckedUpdateWithoutProductsInput = {
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isSuspended?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   orders?: Prisma.OrderUncheckedUpdateManyWithoutSellerNestedInput
 }
 
@@ -762,6 +848,9 @@ export type SellerCreateWithoutOrdersInput = {
   lastSyncedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  isSuspended?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   user: Prisma.UserCreateNestedOneWithoutSellerInput
   products?: Prisma.ProductCreateNestedManyWithoutSellerInput
 }
@@ -780,6 +869,9 @@ export type SellerUncheckedCreateWithoutOrdersInput = {
   lastSyncedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  isSuspended?: boolean
+  suspendedAt?: Date | string | null
+  suspensionReason?: string | null
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutSellerInput
 }
 
@@ -812,6 +904,9 @@ export type SellerUpdateWithoutOrdersInput = {
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isSuspended?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutSellerNestedInput
   products?: Prisma.ProductUpdateManyWithoutSellerNestedInput
 }
@@ -830,6 +925,9 @@ export type SellerUncheckedUpdateWithoutOrdersInput = {
   lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  isSuspended?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   products?: Prisma.ProductUncheckedUpdateManyWithoutSellerNestedInput
 }
 
@@ -887,6 +985,9 @@ export type SellerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   lastSyncedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  isSuspended?: boolean
+  suspendedAt?: boolean
+  suspensionReason?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   products?: boolean | Prisma.Seller$productsArgs<ExtArgs>
   orders?: boolean | Prisma.Seller$ordersArgs<ExtArgs>
@@ -907,6 +1008,9 @@ export type SellerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   lastSyncedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  isSuspended?: boolean
+  suspendedAt?: boolean
+  suspensionReason?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["seller"]>
 
@@ -924,6 +1028,9 @@ export type SellerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   lastSyncedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  isSuspended?: boolean
+  suspendedAt?: boolean
+  suspensionReason?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["seller"]>
 
@@ -941,9 +1048,12 @@ export type SellerSelectScalar = {
   lastSyncedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  isSuspended?: boolean
+  suspendedAt?: boolean
+  suspensionReason?: boolean
 }
 
-export type SellerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "displayName" | "country" | "stripeAccountId" | "onboardingStatus" | "chargesEnabled" | "payoutsEnabled" | "requirementsDue" | "disabledReason" | "lastSyncedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["seller"]>
+export type SellerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "displayName" | "country" | "stripeAccountId" | "onboardingStatus" | "chargesEnabled" | "payoutsEnabled" | "requirementsDue" | "disabledReason" | "lastSyncedAt" | "createdAt" | "updatedAt" | "isSuspended" | "suspendedAt" | "suspensionReason", ExtArgs["result"]["seller"]>
 export type SellerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   products?: boolean | Prisma.Seller$productsArgs<ExtArgs>
@@ -978,6 +1088,9 @@ export type $SellerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     lastSyncedAt: Date | null
     createdAt: Date
     updatedAt: Date
+    isSuspended: boolean
+    suspendedAt: Date | null
+    suspensionReason: string | null
   }, ExtArgs["result"]["seller"]>
   composites: {}
 }
@@ -1417,6 +1530,9 @@ export interface SellerFieldRefs {
   readonly lastSyncedAt: Prisma.FieldRef<"Seller", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Seller", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Seller", 'DateTime'>
+  readonly isSuspended: Prisma.FieldRef<"Seller", 'Boolean'>
+  readonly suspendedAt: Prisma.FieldRef<"Seller", 'DateTime'>
+  readonly suspensionReason: Prisma.FieldRef<"Seller", 'String'>
 }
     
 
